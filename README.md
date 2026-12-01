@@ -74,6 +74,14 @@ Reward keys are unique per source event. Undoing and redoing completion, network
 
 The daily check-in records energy and motivation. Low levels offer comfort and activate Tiny Steps Mode, which sorts smaller incomplete tasks first. A two-minute break is timed and validated by the backend; rest receives positive reinforcement once per day. Reactions are driven only by newly returned mutation events, never by loading reward history, so a refresh doesn't replay celebrations. The existing screen, controls, chain, appearance choices, and reduced-motion behavior are retained.
 
+### Mood journal
+
+**Your days in colour** records a separate 1–5 feeling: Rough (rose), Low (peach), Okay (yellow), Good (light green), or Great (sage). Save today's mood, edit it later, or select a past day to fill it in. Future dates cannot be logged.
+
+The month calendar uses actual weekdays and day numbers. The year view follows the reference journal: months across the top and days 1–31 down the side, with impossible dates such as February 31 left unavailable. Entries are stored against the real `YYYY-MM-DD` date, not the number of days since joining. A first entry on the 17th colours the 17th; earlier unlogged days stay blank.
+
+Mood is an optional field on the existing `checkIns` table. Old check-ins are not assigned a mood automatically, and saving a mood preserves energy, motivation, break timing, and pet rewards. Calendar dates follow the browser's local day; the backend validates date and score ranges and scopes all records to the current workspace.
+
 ### Data and identity compatibility
 
 The schema adds `goals`, `milestones`, `pets`, `rewardEvents`, `checkIns`, and `planDrafts`. New task fields are optional; no existing data is deleted or migrated away. Deletion now retains a hidden task record so references and reward history remain consistent. Goal, milestone, parent-task, workspace, event-key, and request-key indexes support the relationships.

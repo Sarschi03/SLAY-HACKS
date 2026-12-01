@@ -14,6 +14,7 @@ import { api } from "../../convex/_generated/api";
 import type { Doc } from "../../convex/_generated/dataModel";
 import { GoalPlanner, errorMessage } from "./planner";
 import type { ReactionEvent } from "@/lib/reactions";
+import { MoodTracker } from "./mood-tracker";
 
 export function ProductivityPanel({
   owner,
@@ -104,6 +105,7 @@ export function ProductivityPanel({
           aria-label="Miso's level progress"
         />
       </section>
+      <MoodTracker owner={owner} today={today} />
       <section
         className="productivity-card goals-section"
         aria-labelledby="goals-heading"

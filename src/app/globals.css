@@ -1256,3 +1256,240 @@ textarea:focus-visible {
     animation: none;
   }
 }
+
+.mood-prompt {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 4px 0 5px;
+}
+.mood-selected-date {
+  font-size: 12px;
+  color: #a18a7e;
+  margin: 0 0 18px;
+}
+.mood-scale {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 15px;
+}
+.mood-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  min-height: 74px;
+  font-size: 12px;
+  color: #8d7467;
+  border-radius: 8px;
+}
+.mood-choice-swatch {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--mood-colour);
+  color: #463b3b;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px #60453b12;
+}
+.mood-choice.chosen .mood-choice-swatch {
+  outline: 2px solid #795f54;
+  outline-offset: 3px;
+}
+.mood-choice:hover:not(:disabled) .mood-choice-swatch {
+  box-shadow: inset 0 0 0 2px #60453b35;
+}
+.mood-save-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 13px;
+}
+.mood-save-row .field-help {
+  font-size: 12px;
+  margin: 0;
+}
+.mood-calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 18px;
+  margin-top: 20px;
+  border-top: 1px solid #ebded3;
+}
+.mood-view-tabs {
+  display: flex;
+  gap: 5px;
+}
+.mood-view-tabs button {
+  font-size: 13px;
+  padding: 9px 13px;
+  min-height: 38px;
+  border-radius: 6px;
+  color: #9c8074;
+}
+.mood-view-tabs button[aria-pressed="true"] {
+  background: #eedfd4;
+  color: #795b52;
+}
+.mood-today {
+  font-size: 12px;
+}
+.mood-month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 9px 0 14px;
+  gap: 10px;
+}
+.mood-month-nav h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+}
+.mood-month-nav > button {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.mood-month-nav > button:hover:not(:disabled) {
+  background: #f0e2d7;
+}
+.mood-month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.mood-weekday {
+  text-align: center;
+  font-size: 11px;
+  color: #a58b7d;
+  padding: 0 0 6px;
+}
+.mood-day {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: 100%;
+  padding: 0;
+  border-radius: 7px;
+  background: var(--mood-colour, #f4e9df);
+  border: 1px solid #ad8b751b;
+  color: #654e41;
+  font-size: 13px;
+  position: relative;
+}
+.mood-day.selected {
+  outline: 2px solid #896d5d;
+  outline-offset: 1px;
+  z-index: 1;
+}
+.mood-day[aria-current="date"]:after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.mood-day:hover:not(:disabled) {
+  border-color: #896d5d;
+}
+.mood-day:disabled {
+  opacity: 0.32;
+}
+.mood-calendar-note {
+  margin-top: 15px;
+  font-size: 12px;
+}
+.mood-year-scroll {
+  max-height: 380px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ddc8bd transparent;
+  padding: 0 3px 4px;
+}
+.mood-year-table {
+  width: 100%;
+  min-width: 414px;
+  border-spacing: 3px;
+  table-layout: fixed;
+}
+.mood-year-table th {
+  font-size: 10px;
+  font-weight: 500;
+  color: #a08779;
+}
+.mood-year-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 26px;
+  background: #fffaf3;
+}
+.mood-year-table th:first-child {
+  width: 22px;
+  position: sticky;
+  left: 0;
+  background: #fffaf3;
+  z-index: 1;
+}
+.mood-year-table thead th:first-child {
+  z-index: 3;
+}
+.mood-year-table td {
+  padding: 0;
+}
+.mood-day.compact {
+  height: 25px;
+  aspect-ratio: auto;
+  border-radius: 2px;
+}
+.mood-day.compact[aria-current="date"]:after {
+  bottom: 3px;
+  width: 3px;
+  height: 3px;
+}
+.mood-invalid {
+  display: block;
+  height: 25px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 3px,
+    #b69c8d12 3px 4px
+  );
+}
+@media (max-width: 760px) {
+  .mood-scale {
+    gap: 5px;
+  }
+  .mood-month-grid {
+    gap: 5px;
+  }
+  .mood-day {
+    border-radius: 5px;
+    font-size: 12px;
+  }
+  .mood-choice {
+    font-size: 11px;
+  }
+  .mood-save-row .field-help {
+    flex-basis: 100%;
+  }
+  .mood-year-table {
+    min-width: 404px;
+  }
+  .mood-month-nav h3 {
+    font-size: 14px;
+  }
+}

@@ -34,3 +34,12 @@
 - [x] Add daily check-ins, Tiny Steps previews with conserved XP, and validated rest breaks.
 - [x] Test compatibility, ownership, approval rollback, dependencies, rewards, and AI error handling.
 - [ ] Configure OPENAI_API_KEY in Convex and verify one live model-generated plan; secure entry was not supplied.
+
+## Mood journal
+
+- [x] Add an optional 1–5 mood to dated check-ins without changing existing data.
+- [x] Assign five distinct colours and readable feeling labels.
+- [x] Add a real-calendar month view and a 12-month year grid.
+- [x] Support saving and editing today or a past day, with future dates disabled.
+- [x] Keep unlogged dates blank and align first entries to the actual day of the month.
+- [x] Test date alignment, leap years, workspace isolation, persistence, and compatibility with energy/motivation and pet rewards.

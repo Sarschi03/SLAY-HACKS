@@ -11,6 +11,7 @@
 import type * as access from "../access.js";
 import type * as ai from "../ai.js";
 import type * as goals from "../goals.js";
+import type * as moods from "../moods.js";
 import type * as pets from "../pets.js";
 import type * as planning from "../planning.js";
 import type * as rewards from "../rewards.js";
@@ -27,6 +28,7 @@ declare const fullApi: ApiFromModules<{
   access: typeof access;
   ai: typeof ai;
   goals: typeof goals;
+  moods: typeof moods;
   pets: typeof pets;
   planning: typeof planning;
   rewards: typeof rewards;

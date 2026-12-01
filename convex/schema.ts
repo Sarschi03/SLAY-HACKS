@@ -70,6 +70,7 @@ export default defineSchema({
   checkIns: defineTable({
     owner: v.string(),
     day: v.string(),
+    mood: v.optional(v.number()),
     energy: v.number(),
     motivation: v.number(),
     breakEndsAt: v.optional(v.number()),
