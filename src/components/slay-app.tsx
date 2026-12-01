@@ -202,10 +202,6 @@ function Experience({ store }: { store: TaskStore }) {
     <div className="app-shell">
       <main>
         <section className="pet-column" aria-label="Your virtual pet">
-          <div className="pet-topline">
-            <span className="eyebrow">YOUR POCKET-SIZED CHEERLEADER</span>
-            <span className="edition">NO. 001 / APPLE</span>
-          </div>
           <div className="pet-stage">
             <div className="orbit orbit-one" />
             <div className="orbit orbit-two" />
@@ -222,10 +218,6 @@ function Experience({ store }: { store: TaskStore }) {
                 onAction={react}
                 reducedMotion={reducedMotion}
               />
-            </div>
-            <div className="pet-tag">
-              <span className="tag-star">✦</span> meet miso.
-              <span className="tag-sub">your tiny hype cat</span>
             </div>
             <div className="drag-note">
               <span aria-hidden="true">〰</span> give me a little swing
@@ -263,25 +255,9 @@ function Experience({ store }: { store: TaskStore }) {
           </div>
         </section>
         <section className="tasks-column" aria-labelledby="tasks-heading">
-          <div className="chapter-label">
-            <span className="tiny-flower">✳</span> SMALL STEPS, GOOD DAYS
-          </div>
-          <h1 id="tasks-heading">
-            Little tasks.
-            <br />
-            Big <span>purrs.</span>
-            <svg className="title-spark" viewBox="0 0 42 46" aria-hidden="true">
-              <path d="M20 2v12M35 10l-9 9M40 28H28" />
-            </svg>
-          </h1>
-          <p className="intro">
-            Life’s a lot. Let’s do one thing at a time.
-            <br />
-            Every little win makes Miso’s day, too.
-          </p>
           <div className="task-panel">
             <div className="list-heading">
-              <h2>Your little to-dos</h2>
+              <h1 id="tasks-heading">Your little to-dos</h1>
               <span>
                 {done}/{tasks.length} done <CheckCheck size={15} />
               </span>

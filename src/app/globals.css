@@ -90,27 +90,6 @@ main {
   display: flex;
   flex-direction: column;
 }
-.pet-topline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  position: relative;
-  z-index: 2;
-  padding-top: 5px;
-}
-.eyebrow,
-.edition {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 1.1px;
-}
-.edition {
-  color: #8e9689;
-  font-size: 10px;
-  white-space: nowrap;
-}
 .pet-stage {
   position: relative;
   min-height: 545px;
@@ -165,33 +144,6 @@ main {
   top: 58%;
   right: 0;
   color: #d4a0a9;
-}
-.pet-tag {
-  position: absolute;
-  left: 0;
-  bottom: 15%;
-  background: var(--pink);
-  padding: 17px 24px 16px 21px;
-  transform: rotate(-9deg);
-  box-shadow: 0 5px 0 #e8aebe40;
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -1px;
-  pointer-events: none;
-}
-.tag-star {
-  font-size: 17px;
-  margin-right: 10px;
-}
-.tag-sub {
-  display: block;
-  font-family: "DM Sans", sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.3px;
-  font-weight: 500;
-  margin-top: 2px;
-  margin-left: 28px;
 }
 .drag-note {
   position: absolute;
@@ -256,61 +208,12 @@ main {
 }
 .tasks-column {
   max-width: 500px;
-  padding: 27px 0 0;
-}
-.chapter-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  font-weight: 600;
+  align-self: start;
+  padding: 0;
 }
 .tiny-flower {
   font-size: 22px;
   color: #859760;
-}
-h1 {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: clamp(50px, 5vw, 76px);
-  line-height: 1.04;
-  font-weight: 500;
-  letter-spacing: -4px;
-  margin: 22px 0 20px;
-  position: relative;
-  width: fit-content;
-}
-h1 > span {
-  color: #ca788f;
-  position: relative;
-}
-h1 > span:after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: -5px;
-  height: 11px;
-  border-top: 2px solid #ca788f;
-  border-radius: 50%;
-  bottom: -12px;
-  transform: rotate(-4deg);
-}
-.title-spark {
-  position: absolute;
-  width: 37px;
-  height: 40px;
-  right: -48px;
-  top: 57px;
-  fill: none;
-  stroke: #91a16f;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-.intro {
-  font-size: 15px;
-  line-height: 1.8;
-  color: #7a8374;
-  margin: 0 0 30px;
 }
 .task-panel {
   background: #fffef9;
@@ -328,7 +231,7 @@ h1 > span:after {
   margin-bottom: 19px;
   gap: 12px;
 }
-.list-heading h2 {
+.list-heading h1 {
   font-size: 16px;
   letter-spacing: -0.3px;
   font-weight: 650;
@@ -663,9 +566,6 @@ dialog p {
   .task-panel {
     padding: 27px;
   }
-  .intro {
-    margin-bottom: 34px;
-  }
 }
 @media (max-width: 1050px) {
   .app-shell {
@@ -677,37 +577,11 @@ dialog p {
   .pet-column {
     min-height: 620px;
   }
-  .eyebrow {
-    font-size: 9px;
-    letter-spacing: 0.5px;
-  }
-  .edition {
-    font-size: 9px;
-  }
-  .pet-tag {
-    padding: 13px 16px;
-    font-size: 21px;
-    left: -3%;
-  }
   .task-panel {
     padding: 20px 18px 16px;
   }
   .tasks-column {
-    padding-top: 15px;
-  }
-  h1 {
-    font-size: 59px;
-  }
-  .title-spark {
-    right: -35px;
-    width: 30px;
-  }
-  .chapter-label {
-    font-size: 10px;
-    letter-spacing: 1px;
-  }
-  .intro {
-    font-size: 14px;
+    padding-top: 0;
   }
 }
 @media (max-width: 760px) {
@@ -724,16 +598,6 @@ dialog p {
     width: 100%;
     min-height: 0;
     align-self: auto;
-  }
-  .pet-topline {
-    padding-top: 0;
-  }
-  .eyebrow {
-    font-size: 9px;
-    letter-spacing: 1px;
-  }
-  .edition {
-    font-size: 9px;
   }
   .pet-stage {
     height: 410px;
@@ -763,20 +627,6 @@ dialog p {
     right: 3%;
     font-size: 32px;
   }
-  .pet-tag {
-    font-size: 20px;
-    left: 0;
-    bottom: 12%;
-    padding: 12px 17px;
-  }
-  .tag-star {
-    font-size: 14px;
-    margin-right: 6px;
-  }
-  .tag-sub {
-    font-size: 10px;
-    margin-left: 22px;
-  }
   .drag-note {
     font-size: 10px;
     right: 0;
@@ -800,27 +650,8 @@ dialog p {
     max-width: 500px;
     padding: 0;
   }
-  .chapter-label {
-    font-size: 10px;
-    letter-spacing: 1.3px;
-  }
   .tiny-flower {
     font-size: 20px;
-  }
-  h1 {
-    font-size: 58px;
-    letter-spacing: -3px;
-    margin: 14px 0 20px;
-    line-height: 1.03;
-  }
-  .title-spark {
-    top: 45px;
-    right: -38px;
-  }
-  .intro {
-    font-size: 14px;
-    line-height: 1.75;
-    margin-bottom: 24px;
   }
   .task-panel {
     padding: 21px 19px 17px;
@@ -833,7 +664,7 @@ dialog p {
     min-height: 156px;
     max-height: 300px;
   }
-  .list-heading h2 {
+  .list-heading h1 {
     font-size: 16px;
   }
   .list-heading > span {
@@ -880,22 +711,6 @@ dialog p {
   .pet-stage {
     height: 360px;
   }
-  .pet-tag {
-    font-size: 17px;
-    padding: 10px 12px;
-  }
-  .tag-sub {
-    font-size: 9px;
-  }
-  .eyebrow {
-    font-size: 8px;
-  }
-  .edition {
-    font-size: 8px;
-  }
-  h1 {
-    font-size: 52px;
-  }
   .task-panel {
     padding: 18px 14px;
   }
@@ -906,11 +721,7 @@ dialog p {
 .pet-stage {
   overflow: clip;
 }
-@media (max-width: 760px) {
-  .pet-tag {
-    left: 8px;
-  }
-}
+
 dialog {
   position: fixed;
   inset: 50% auto auto 50%;
