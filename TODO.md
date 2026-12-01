@@ -9,4 +9,4 @@
 - [x] Add reduced-motion support and accessible controls.
 - [x] Connect tasks to a Convex deployment with per-browser isolation.
 - [x] Verify TypeScript, production build, and task/animation logic.
-- [ ] Commit and push to Sarschi03/SLAY-HACKS on main.
+- [x] Commit and push to Sarschi03/SLAY-HACKS on main.
