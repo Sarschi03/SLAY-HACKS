@@ -7,8 +7,9 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
-    "convex:dev": "convex dev"
+    "test": "tsx --test tests/*.test.ts && vitest run",
+    "convex:dev": "convex dev",
+    "test:backend": "vitest run"
   },
   "dependencies": {
     "@react-three/fiber": "^9.0.0",
@@ -17,14 +18,18 @@
     "next": "latest",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "three": "latest"
+    "three": "latest",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/three": "latest",
+    "convex-test": "^0.0.75",
     "tsx": "latest",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
   }
 }

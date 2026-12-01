@@ -21,3 +21,16 @@
 - [x] Prepare five background slots with four reserved for supplied artwork.
 - [x] Verify model geometry, appearance persistence, task controls, and mobile layouts.
 - [ ] Replace the four reserved background slots when the artwork is supplied.
+
+## Goals and adaptive productivity
+
+- [x] Inspect the existing task data, workspace capability, pet mechanics, and styling.
+- [x] Extend Convex with optional task relationships, goals, milestones, pets, check-ins, draft plans, and reward events.
+- [x] Add goal creation, editing, archiving, and restoration.
+- [x] Add backend-only OpenAI actions with strict structured output, runtime validation, realistic scheduling, retries, and duplicate-request protection.
+- [x] Add editable plan previews and transactional approval, including reopening ready drafts.
+- [x] Integrate goal tasks and date filters into the existing task list.
+- [x] Add transactional progress, one-time XP and pet rewards, and contextual reactions.
+- [x] Add daily check-ins, Tiny Steps previews with conserved XP, and validated rest breaks.
+- [x] Test compatibility, ownership, approval rollback, dependencies, rewards, and AI error handling.
+- [ ] Configure OPENAI_API_KEY in Convex and verify one live model-generated plan; secure entry was not supplied.

@@ -7,7 +7,7 @@ import {
   useMutation,
   useQuery,
 } from "convex/react";
-import { CSSProperties, FormEvent, useEffect, useState } from "react";
+import { CSSProperties, FormEvent, useEffect, useRef, useState } from "react";
 import {
   Check,
   CheckCheck,
@@ -16,6 +16,8 @@ import {
   Plus,
   Sparkles,
   Trash2,
+  Scissors,
+  X,
 } from "lucide-react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
@@ -27,6 +29,10 @@ import {
   readAppearance,
 } from "@/lib/appearance";
 import { AppearancePicker } from "./appearance-picker";
+import { ProductivityPanel } from "./productivity-panel";
+import { TinyPlanner, errorMessage } from "./planner";
+import { REACTIONS, type ReactionEvent } from "@/lib/reactions";
+import { localDay } from "@/lib/planning";
 
 const PetScene = dynamic(() => import("./pet-scene"), {
   ssr: false,
@@ -40,11 +46,24 @@ const PetScene = dynamic(() => import("./pet-scene"), {
 const convex = process.env.NEXT_PUBLIC_CONVEX_URL
   ? new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL)
   : null;
-type Task = { _id: string; title: string; completed: boolean };
+type Task = {
+  _id: string;
+  title: string;
+  completed: boolean;
+  goalTitle?: string;
+  estimatedMinutes?: number;
+  difficulty?: string;
+  suggestedDate?: string;
+  potentialXP?: number;
+  blocked?: boolean;
+};
 type TaskStore = {
   tasks: Task[] | undefined;
   add: (title: string) => Promise<unknown>;
-  toggle: (id: string) => Promise<unknown>;
+  toggle: (
+    id: string,
+    completed: boolean,
+  ) => Promise<ReactionEvent[] | undefined>;
   remove: (id: string) => Promise<unknown>;
   cloud: boolean;
 };
@@ -69,15 +88,17 @@ function CloudApp() {
   const owner = useWorkspace();
   const tasks = useQuery(api.tasks.list, owner ? { owner } : "skip");
   const add = useMutation(api.tasks.add);
-  const toggle = useMutation(api.tasks.toggle);
+  const toggle = useMutation(api.tasks.setCompleted);
   const remove = useMutation(api.tasks.remove);
   return (
     <Experience
+      owner={owner}
       store={{
         tasks,
         cloud: true,
         add: (title) => add({ owner: owner!, title }),
-        toggle: (id) => toggle({ owner: owner!, id: id as Id<"tasks"> }),
+        toggle: (id, completed) =>
+          toggle({ owner: owner!, id: id as Id<"tasks">, completed }),
         remove: (id) => remove({ owner: owner!, id: id as Id<"tasks"> }),
       }}
     />
@@ -111,12 +132,12 @@ function LocalApp() {
             },
             ...(tasks || []),
           ]),
-        toggle: async (id) =>
+        toggle: async (id, completed) => {
           save(
-            (tasks || []).map((t) =>
-              t._id === id ? { ...t, completed: !t.completed } : t,
-            ),
-          ),
+            (tasks || []).map((t) => (t._id === id ? { ...t, completed } : t)),
+          );
+          return undefined;
+        },
         remove: async (id) => save((tasks || []).filter((t) => t._id !== id)),
       }}
     />
@@ -133,7 +154,31 @@ export function SlayApp() {
   );
 }
 
-function Experience({ store }: { store: TaskStore }) {
+function Experience({ store, owner }: { store: TaskStore; owner?: string }) {
+  const [today, setToday] = useState(localDay);
+  useEffect(() => {
+    const timer = setInterval(() => setToday(localDay()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const [dateFilter, setDateFilter] = useState<"today" | "upcoming" | "all">(
+    "today",
+  );
+  const [tinyMode, setTinyMode] = useState(false);
+  const [tinyTask, setTinyTask] = useState<Task>();
+  const [reaction, setReaction] = useState<{
+    event: ReactionEvent;
+    xp: number;
+  }>();
+  const seenEvents = useRef(new Set<string>());
+  const reactionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  useEffect(
+    () => () => {
+      clearTimeout(reactionTimer.current);
+    },
+    [],
+  );
   const [action, setAction] = useState<PetAction>("idle");
   const [actionId, setActionId] = useState(0);
   const [title, setTitle] = useState("");
@@ -160,9 +205,42 @@ function Experience({ store }: { store: TaskStore }) {
   }, [appearance, appearanceReady]);
   const tasks = store.tasks || [];
   const done = tasks.filter((t) => t.completed).length;
-  const visible = tasks.filter(
-    (t) => filter === "all" || (filter === "done" ? t.completed : !t.completed),
-  );
+  const visible = tasks
+    .filter(
+      (t) =>
+        (filter === "all" ||
+          (filter === "done" ? t.completed : !t.completed)) &&
+        (dateFilter === "all" ||
+          (dateFilter === "upcoming"
+            ? !!t.suggestedDate && t.suggestedDate > today
+            : !t.suggestedDate || t.suggestedDate <= today)),
+    )
+    .sort((a, b) =>
+      tinyMode
+        ? Number(a.completed) -
+          Number(b.completed) +
+          (a.completed === b.completed
+            ? (a.estimatedMinutes ?? 30) - (b.estimatedMinutes ?? 30)
+            : 0)
+        : (a.suggestedDate ?? today).localeCompare(b.suggestedDate ?? today),
+    );
+  function onEvents(events: ReactionEvent[]) {
+    const fresh = events.filter((e) => !seenEvents.current.has(e.id));
+    if (!fresh.length) return;
+    fresh.forEach((e) => seenEvents.current.add(e.id));
+    const event = [...fresh].sort(
+      (a, b) => REACTIONS[b.type].priority - REACTIONS[a.type].priority,
+    )[0];
+    setAction(REACTIONS[event.type].action);
+    setActionId((n) => n + 1);
+    setReaction({ event, xp: fresh.reduce((sum, e) => sum + e.xp, 0) });
+    if (event.type === "LOW_MOTIVATION") setTinyMode(true);
+    clearTimeout(reactionTimer.current);
+    reactionTimer.current = setTimeout(
+      () => setReaction(undefined),
+      REACTIONS[event.type].duration,
+    );
+  }
   useEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mq.matches);
@@ -195,8 +273,9 @@ function Experience({ store }: { store: TaskStore }) {
     try {
       if (remove) await store.remove(task._id);
       else {
-        await store.toggle(task._id);
-        if (!task.completed) react("celebrate");
+        const events = await store.toggle(task._id, !task.completed);
+        if (events) onEvents(events);
+        else if (!task.completed) react("celebrate");
       }
     } catch {
       setError("That change didn’t save. Please try again.");
@@ -305,8 +384,26 @@ function Experience({ store }: { store: TaskStore }) {
                   </button>
                 ))}
               </div>
-              <span className="task-count">{tasks.length - done} to go</span>
+              <label className="date-filter">
+                <span className="sr-only">Task dates</span>
+                <select
+                  aria-label="Task dates"
+                  value={dateFilter}
+                  onChange={(e) =>
+                    setDateFilter(e.target.value as typeof dateFilter)
+                  }
+                >
+                  <option value="today">Today & overdue</option>
+                  <option value="upcoming">Upcoming</option>
+                  <option value="all">All dates</option>
+                </select>
+              </label>
             </div>
+            {tinyMode && (
+              <p className="tiny-mode-note">
+                One little thing at a time. Your smallest steps come first.
+              </p>
+            )}
             {error && (
               <p className="error" role="alert">
                 {error}
@@ -331,7 +428,41 @@ function Experience({ store }: { store: TaskStore }) {
                       >
                         {task.completed && <Check size={14} strokeWidth={3} />}
                       </button>
-                      <span>{task.title}</span>
+                      <div className="task-copy">
+                        <span className="task-title">{task.title}</span>
+                        {(task.goalTitle || task.estimatedMinutes) && (
+                          <small className="task-meta">
+                            {[
+                              task.goalTitle,
+                              task.estimatedMinutes
+                                ? `${task.estimatedMinutes} min`
+                                : null,
+                              task.difficulty,
+                              task.suggestedDate,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </small>
+                        )}
+                        {store.cloud && (
+                          <small className="task-reward">
+                            {task.potentialXP
+                              ? `+${task.potentialXP} XP for Miso`
+                              : "Reward already earned"}
+                            {task.blocked ? " · Finish dependencies first" : ""}
+                          </small>
+                        )}
+                        {owner && !task.completed && (
+                          <button
+                            className="make-smaller"
+                            onClick={() => setTinyTask(task)}
+                            aria-label={`Break into smaller steps: ${task.title}`}
+                          >
+                            <Scissors size={12} />
+                            Make smaller
+                          </button>
+                        )}
+                      </div>
                       <button
                         className="delete-button"
                         onClick={() => changeTask(task, true)}
@@ -378,8 +509,42 @@ function Experience({ store }: { store: TaskStore }) {
               />
             </div>
           </div>
+          {owner && (
+            <ProductivityPanel
+              owner={owner}
+              today={today}
+              onEvents={onEvents}
+              tinyMode={tinyMode}
+              onTinyMode={() => setTinyMode(!tinyMode)}
+              onRest={() => react("sleep")}
+            />
+          )}
         </section>
       </main>
+      {reaction && (
+        <div
+          className={`pet-reaction ${reaction.event.type.toLowerCase()}`}
+          role="status"
+          aria-live="polite"
+        >
+          <span>{reaction.event.message}</span>
+          {reaction.xp > 0 && <strong>+{reaction.xp} XP</strong>}
+          <button
+            aria-label="Dismiss pet message"
+            onClick={() => setReaction(undefined)}
+          >
+            <X size={15} />
+          </button>
+        </div>
+      )}
+      {owner && tinyTask && (
+        <TinyPlanner
+          owner={owner}
+          task={tinyTask}
+          onClose={() => setTinyTask(undefined)}
+          onEvents={onEvents}
+        />
+      )}
       <AppearancePicker appearance={appearance} onChange={setAppearance} />
     </div>
   );

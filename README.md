@@ -1,6 +1,6 @@
 # SLAY-HACKS
 
-A mobile-first to-do app with Miso, a little pixel cat inside a glossy, interactive 3D apple pet.
+A mobile-first productivity app with goals, manageable daily tasks, and Miso, a pixel cat inside an interactive satin-plastic 3D pet.
 
 ## Built with
 
@@ -41,6 +41,45 @@ Without `NEXT_PUBLIC_CONVEX_URL`, the app uses local browser storage.
 
 ## Convex
 
+### Goals and AI planning
+
+The existing task list now includes **Today & overdue**, **Upcoming**, and **All dates**. Goal tasks show their goal, duration, difficulty, suggested date, dependencies, and available XP. Standalone tasks keep working without a goal.
+
+Create a goal in **Your goals**, enter its starting point and daily time, then generate a plan. The preview supports editing task titles, durations, dates, difficulty, milestone titles, and dependencies; adding or removing steps; regeneration; and approval. Ready previews can be reopened after refresh. Nothing is inserted into `goals`, `milestones`, or `tasks` until approval. You can also save a goal without generating a plan.
+
+Goal details can be edited. Archiving hides its tasks from the active list while preserving records, progress, and rewards; restoring brings them back.
+
+Configure AI secrets on the **Convex backend**, never in `NEXT_PUBLIC_*` variables:
+
+```bash
+# Omit the value to enter the key interactively, without shell-history exposure.
+npx convex env set OPENAI_API_KEY
+npx convex env set OPENAI_MODEL gpt-5.4-mini
+npx convex dev --once
+```
+
+`OPENAI_MODEL` is configurable and defaults to `gpt-5.4-mini`. The action calls OpenAI's Responses API with strict structured output, `store: false`, bounded input/output, refusal/error handling, an 80-second timeout, runtime validation, and dependency checks. API error bodies and keys are never sent to the frontend. Goal details and relevant task context are sent to OpenAI only when planning is requested. See [OpenAI's structured-output guide](https://developers.openai.com/api/docs/guides/structured-outputs).
+
+`convex/ai.ts` contains `generateGoalPlan` and `breakIntoTinySteps`; internal functions in `convex/planning.ts` reserve idempotent requests and manage draft results. A workspace can start at most 10 new AI requests per hour and retry a failed request up to four attempts. Concurrent requests with the same identifier do not trigger duplicate model calls.
+
+The scheduler respects existing open tasks, dependencies, available time, and low energy/motivation. Low check-ins use 60% of the entered daily time, with a five-minute minimum. Sessions are capped at 60 minutes (15 for Tiny Steps). It explains a deadline overrun and suggests a later date. Approval validates the edited workload again and never silently shifts dates. Changing a goal's daily-time settings does not automatically rewrite its existing tasks.
+
+### Pet progress and Tiny Steps
+
+Task completion, progress updates, reward-event insertion, and pet updates happen in one Convex mutation. Task rewards are 10/20/30 XP for easy/medium/hard, milestone rewards are 50 XP, and goal rewards are 100 XP. Goal completion also unlocks a persistent little-star keepsake. The current level is `1 + floor(XP / 100)`.
+
+Reward keys are unique per source event. Undoing and redoing completion, network retries, repeat approvals, and refreshes cannot repeat rewards. Already-completed legacy tasks do not gain retroactive XP by undo/redo. Pet happiness and food only increase or remain unchanged; there is no inactivity decay, death, penalty, or loss of earned XP. Milestone and goal achievement records remain earned when work is reopened.
+
+**Make smaller** opens an editable Tiny Steps preview for incomplete tasks. Approval retains the original task as a parent, keeps relationships and completed work, and conserves its XP budget across the new steps. Dependencies on the original task resolve when its steps are finished. A stale preview cannot overwrite a task that has since changed or been completed.
+
+The daily check-in records energy and motivation. Low levels offer comfort and activate Tiny Steps Mode, which sorts smaller incomplete tasks first. A two-minute break is timed and validated by the backend; rest receives positive reinforcement once per day. Reactions are driven only by newly returned mutation events, never by loading reward history, so a refresh doesn't replay celebrations. The existing screen, controls, chain, appearance choices, and reduced-motion behavior are retained.
+
+### Data and identity compatibility
+
+The schema adds `goals`, `milestones`, `pets`, `rewardEvents`, `checkIns`, and `planDrafts`. New task fields are optional; no existing data is deleted or migrated away. Deletion now retains a hidden task record so references and reward history remain consistent. Goal, milestone, parent-task, workspace, event-key, and request-key indexes support the relationships.
+
+There was **no account authentication provider in the original repository**. This implementation preserves the original random browser-workspace capability, rather than inventing a login or changing providers. Every public record operation validates the workspace and checks record ownership; private context and draft-finalization functions remain internal. This is capability isolation, not verified account identity. Anyone who possesses a workspace capability has access to that workspace. Add account authentication before a public multi-user release or storing sensitive account data; clearing browser storage creates a new workspace.
+
 The initial development deployment is **adjoining-jaguar-309** in **Europe / Ireland**.
 
 [Project dashboard](https://dashboard.convex.dev/t/sara-karakas1/slay-hacks)
@@ -57,7 +96,7 @@ npm run typecheck
 npm run build
 ```
 
-The unit tests cover title validation, pendulum stability, pixel sprite bounds, appearance restoration, and geometry validity for all five shells. Browser checks cover WebGL rendering, task creation/completion/deletion, filters, persistence, browser isolation, pet controls, all appearance options, and narrow layouts.
+`npm test` runs the existing Node tests plus Convex backend tests. Coverage includes legacy task compatibility, ownership rejection, atomic/idempotent plan approval, dependency ordering, reward deduplication, archive/restore, workload limits, stale Tiny Steps previews, conserved XP, check-in and break events, structured AI drafts, malformed AI output, and missing credentials. AI HTTP responses are mocked in tests; no API key or paid calls are required to run them.
 
 ## Deploying later
 

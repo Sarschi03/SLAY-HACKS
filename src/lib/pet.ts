@@ -1,4 +1,12 @@
-export type PetAction = "idle" | "feed" | "play" | "sleep" | "celebrate";
+export type PetAction =
+  | "idle"
+  | "feed"
+  | "play"
+  | "sleep"
+  | "celebrate"
+  | "comfort"
+  | "milestone"
+  | "goal";
 
 // Original 16 × 16 sprite, drawn a pixel at a time onto the LCD texture.
 export const CAT = [

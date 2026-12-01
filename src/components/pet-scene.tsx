@@ -43,7 +43,7 @@ function LCD({
     const ctx = canvas.getContext("2d")!;
     const active = t - state.current.start < 3.2 ? action : "idle";
     const sleep = active === "sleep";
-    const happy = active === "celebrate" || active === "play";
+    const happy = ["celebrate", "play", "milestone", "goal"].includes(active);
     ctx.fillStyle = "#dbe6aa";
     ctx.fillRect(0, 0, 128, 144);
     ctx.fillStyle = "#344c36";
@@ -54,7 +54,10 @@ function LCD({
     for (let i = 0; i < 5; i++) {
       ctx.fillRect(13 + i * 22, 28, 15, 5);
     }
-    const bob = reducedMotion || sleep ? 0 : (frame % 2) * (happy ? 5 : 2);
+    const bob =
+      reducedMotion || sleep || active === "comfort"
+        ? 0
+        : (frame % 2) * (happy ? 5 : 2);
     const blink = sleep || frame % 23 === 0;
     CAT.forEach((row, y) =>
       [...row].forEach((pixel, x) => {
@@ -75,11 +78,17 @@ function LCD({
     ctx.fillText(
       sleep
         ? "Z z z ..."
-        : active === "feed"
-          ? "NOM NOM <3"
-          : happy
-            ? "YOU DID IT!"
-            : "one little thing",
+        : active === "comfort"
+          ? "HERE WITH YOU <3"
+          : active === "goal"
+            ? "GOAL DONE!"
+            : active === "milestone"
+              ? "BIG LITTLE WIN!"
+              : active === "feed"
+                ? "NOM NOM <3"
+                : happy
+                  ? "YOU DID IT!"
+                  : "one little thing",
       64,
       125,
     );
@@ -87,6 +96,14 @@ function LCD({
       ctx.font = "bold 12px monospace";
       ctx.fillText("+", 16, 55 + (frame % 3) * 3);
       ctx.fillText("+", 110, 79 - (frame % 3) * 3);
+      if (active === "goal" || active === "milestone") {
+        for (let i = 0; i < (active === "goal" ? 6 : 3); i++)
+          ctx.fillText(
+            "+",
+            12 + ((i * 19) % 110),
+            42 + ((i * 17 + frame * 3) % 58),
+          );
+      }
     }
     // Fine LCD pixel grid, kept subtle so the original sprite stays crisp.
     ctx.fillStyle = "#344c3610";

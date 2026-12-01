@@ -233,7 +233,16 @@ export function PetModel(props: Props) {
   );
   useEffect(() => {
     if (props.actionId && !props.reducedMotion)
-      movement.current.velocity += props.action === "celebrate" ? 0.7 : 0.25;
+      movement.current.velocity +=
+        props.action === "goal"
+          ? 1.1
+          : props.action === "milestone"
+            ? 0.85
+            : props.action === "celebrate"
+              ? 0.7
+              : props.action === "comfort"
+                ? 0.08
+                : 0.25;
   }, [props.actionId, props.action, props.reducedMotion]);
   useEffect(() => {
     if (props.reducedMotion) {

@@ -8,7 +8,14 @@
  * @module
  */
 
+import type * as access from "../access.js";
+import type * as ai from "../ai.js";
+import type * as goals from "../goals.js";
+import type * as pets from "../pets.js";
+import type * as planning from "../planning.js";
+import type * as rewards from "../rewards.js";
 import type * as tasks from "../tasks.js";
+import type * as validators from "../validators.js";
 
 import type {
   ApiFromModules,
@@ -17,7 +24,14 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  access: typeof access;
+  ai: typeof ai;
+  goals: typeof goals;
+  pets: typeof pets;
+  planning: typeof planning;
+  rewards: typeof rewards;
   tasks: typeof tasks;
+  validators: typeof validators;
 }>;
 
 /**
