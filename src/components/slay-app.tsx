@@ -7,21 +7,26 @@ import {
   useMutation,
   useQuery,
 } from "convex/react";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { CSSProperties, FormEvent, useEffect, useState } from "react";
 import {
   Check,
   CheckCheck,
   Cookie,
-  Heart,
   Moon,
   Plus,
   Sparkles,
   Trash2,
-  X,
 } from "lucide-react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { PetAction, taskTitle } from "@/lib/pet";
+import {
+  Appearance,
+  COLOURS,
+  DEFAULT_APPEARANCE,
+  readAppearance,
+} from "@/lib/appearance";
+import { AppearancePicker } from "./appearance-picker";
 
 const PetScene = dynamic(() => import("./pet-scene"), {
   ssr: false,
@@ -137,9 +142,22 @@ function Experience({ store }: { store: TaskStore }) {
   const [pending, setPending] = useState(false);
   const [busy, setBusy] = useState<string[]>([]);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [message, setMessage] = useState("A little focus. A little company.");
-  const [about, setAbout] = useState(false);
-  const aboutDialog = useRef<HTMLDialogElement>(null);
+  const [appearance, setAppearance] = useState<Appearance>(DEFAULT_APPEARANCE);
+  const [appearanceReady, setAppearanceReady] = useState(false);
+  const colour = COLOURS.find((c) => c.id === appearance.colour)!;
+  useEffect(() => {
+    try {
+      setAppearance(readAppearance(localStorage.getItem("slay-appearance")));
+    } catch {}
+    setAppearanceReady(true);
+  }, []);
+  useEffect(() => {
+    if (appearanceReady) {
+      try {
+        localStorage.setItem("slay-appearance", JSON.stringify(appearance));
+      } catch {}
+    }
+  }, [appearance, appearanceReady]);
   const tasks = store.tasks || [];
   const done = tasks.filter((t) => t.completed).length;
   const visible = tasks.filter(
@@ -152,21 +170,9 @@ function Experience({ store }: { store: TaskStore }) {
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
-  useEffect(() => {
-    if (about) aboutDialog.current?.showModal();
-  }, [about]);
   function react(next: PetAction) {
     setAction(next);
     setActionId((n) => n + 1);
-    setMessage(
-      {
-        idle: "A little focus. A little company.",
-        feed: "A snack for Miso. A fresh start for you.",
-        play: "Tiny paws. Big main-character energy.",
-        sleep: "Rest is productive, too. Zzz…",
-        celebrate: "One less to-do. One very happy cat.",
-      }[next],
-    );
   }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -199,35 +205,39 @@ function Experience({ store }: { store: TaskStore }) {
     }
   }
   return (
-    <div className="app-shell">
+    <div
+      className="app-shell"
+      style={
+        {
+          "--space-colour": colour.value,
+          "--space-edge": colour.edge,
+        } as CSSProperties
+      }
+    >
+      <div className="space-background" aria-hidden="true">
+        <svg
+          className="pixel-floor"
+          viewBox="0 0 1440 48"
+          preserveAspectRatio="none"
+          shapeRendering="crispEdges"
+        >
+          <path d="M0 32H16V16H32V32H64V40H96V24H112V8H144V24H176V40H208V24H224V32H240V16H256V8H288V24H304V40H336V32H352V16H384V32H416V24H432V40H464V32H480V8H512V24H544V40H576V24H592V16H624V32H656V24H672V40H704V16H736V32H768V24H784V8H816V24H848V40H880V32H896V16H928V32H960V24H976V40H1008V32H1024V8H1056V24H1088V40H1120V24H1136V16H1168V32H1200V24H1216V40H1248V16H1280V32H1312V24H1328V8H1360V24H1392V40H1424V24H1440V48H0Z" />
+        </svg>
+      </div>
       <main>
         <section className="pet-column" aria-label="Your virtual pet">
           <div className="pet-stage">
-            <div className="orbit orbit-one" />
-            <div className="orbit orbit-two" />
-            <span className="floating-star star-one" aria-hidden="true">
-              ✳
-            </span>
-            <span className="floating-star star-two" aria-hidden="true">
-              ✧
-            </span>
             <div className="pet-canvas">
               <PetScene
                 action={action}
                 actionId={actionId}
                 onAction={react}
                 reducedMotion={reducedMotion}
+                variant={appearance.pet}
               />
-            </div>
-            <div className="drag-note">
-              <span aria-hidden="true">〰</span> give me a little swing
             </div>
           </div>
           <div className="pet-footer">
-            <span className="pet-mood">
-              <Heart size={14} fill="currentColor" />{" "}
-              {done ? "feeling loved" : "happy to be here"}
-            </span>
             <div className="pet-controls" aria-label="Pet controls">
               <button
                 onClick={() => react("feed")}
@@ -251,7 +261,6 @@ function Experience({ store }: { store: TaskStore }) {
                 <Moon size={18} />
               </button>
             </div>
-            <span className="pet-level">LVL {1 + Math.floor(done / 5)}</span>
           </div>
         </section>
         <section className="tasks-column" aria-labelledby="tasks-heading">
@@ -270,7 +279,7 @@ function Experience({ store }: { store: TaskStore }) {
                 id="task"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="What’s one thing you want to do?"
+                placeholder="Add a little task…"
                 maxLength={200}
                 disabled={!store.tasks || pending}
                 autoComplete="off"
@@ -368,70 +377,10 @@ function Experience({ store }: { store: TaskStore }) {
                 }}
               />
             </div>
-            <div className="list-bottom">
-              <span>
-                <span className="save-dot" />
-                {store.cloud ? "Synced with Convex" : "Saved on this device"}
-              </span>
-              <span>little by little.</span>
-            </div>
-          </div>
-          <div className="miso-message" role="status" aria-live="polite">
-            <span className="message-star">✦</span>
-            <p>{message}</p>
           </div>
         </section>
       </main>
-      <footer className="site-footer">
-        <span>MAKE SPACE FOR THE LITTLE WINS.</span>
-        <button onClick={() => setAbout(true)}>
-          Made for your everyday <Heart size={12} />
-        </button>
-      </footer>
-      {about && (
-        <dialog
-          ref={aboutDialog}
-          aria-labelledby="about-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              const r = e.currentTarget.getBoundingClientRect();
-              if (
-                e.clientX < r.left ||
-                e.clientX > r.right ||
-                e.clientY < r.top ||
-                e.clientY > r.bottom
-              )
-                setAbout(false);
-            }
-          }}
-          onCancel={() => setAbout(false)}
-        >
-          <button
-            className="modal-close icon-button"
-            aria-label="Close about"
-            onClick={() => setAbout(false)}
-          >
-            <X size={20} />
-          </button>
-          <span className="tiny-flower">✳</span>
-          <h2 id="about-title">A little company.</h2>
-          <p>
-            Miso is your tiny companion for everyday wins. Add a task, check it
-            off, and watch your little friend celebrate.
-          </p>
-          <p>
-            Drag the apple to swing it. Use the three buttons to feed, play, or
-            nap.
-          </p>
-          <button
-            className="modal-done"
-            autoFocus
-            onClick={() => setAbout(false)}
-          >
-            Let’s do a little thing
-          </button>
-        </dialog>
-      )}
+      <AppearancePicker appearance={appearance} onChange={setAppearance} />
     </div>
   );
 }

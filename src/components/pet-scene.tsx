@@ -1,90 +1,17 @@
 "use client";
-
-import { Canvas, ThreeEvent, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { Component, ReactNode, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { CAT, PetAction, springStep } from "@/lib/pet";
-
+import { CAT, PetAction } from "@/lib/pet";
+import { PetVariant } from "@/lib/appearance";
+import { PetModel, Studio } from "./pet-model";
 type Props = {
   action: PetAction;
   actionId: number;
   onAction: (action: PetAction) => void;
   reducedMotion: boolean;
+  variant: PetVariant;
 };
-
-function roundedRect(w: number, h: number, r: number) {
-  const s = new THREE.Shape();
-  s.moveTo(-w / 2 + r, -h / 2);
-  s.lineTo(w / 2 - r, -h / 2);
-  s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
-  s.lineTo(w / 2, h / 2 - r);
-  s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
-  s.lineTo(-w / 2 + r, h / 2);
-  s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
-  s.lineTo(-w / 2, -h / 2 + r);
-  s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
-  return s;
-}
-
-function makeApple() {
-  const s = new THREE.Shape();
-  s.moveTo(0, 1.27);
-  s.bezierCurveTo(-0.45, 1.5, -1.35, 1.35, -1.43, 0.5);
-  s.bezierCurveTo(-1.6, -0.35, -1.16, -1.3, -0.48, -1.34);
-  s.bezierCurveTo(-0.23, -1.36, -0.18, -1.24, 0, -1.25);
-  s.bezierCurveTo(0.26, -1.23, 0.3, -1.36, 0.58, -1.32);
-  s.bezierCurveTo(1.05, -1.24, 1.4, -0.65, 1.43, -0.15);
-  s.bezierCurveTo(0.91, -0.03, 0.76, 0.55, 1.18, 0.86);
-  s.bezierCurveTo(1.37, 1.39, 0.44, 1.48, 0, 1.27);
-  return new THREE.ExtrudeGeometry(s, {
-    depth: 0.42,
-    bevelEnabled: true,
-    bevelSize: 0.18,
-    bevelThickness: 0.18,
-    bevelSegments: 5,
-    curveSegments: 40,
-  });
-}
-
-function starShape() {
-  const s = new THREE.Shape();
-  for (let i = 0; i < 8; i++) {
-    const a = (i * Math.PI) / 4;
-    const r = i % 2 ? 0.045 : 0.13;
-    const x = Math.sin(a) * r;
-    const y = Math.cos(a) * r;
-    if (!i) s.moveTo(x, y);
-    else s.lineTo(x, y);
-  }
-  s.closePath();
-  return s;
-}
-
-function Studio() {
-  const { gl, scene } = useThree();
-  useEffect(() => {
-    const pmrem = new THREE.PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const env = pmrem.fromScene(room, 0.04);
-    scene.environment = env.texture;
-    scene.environmentIntensity = 0.6;
-    room.dispose();
-    pmrem.dispose();
-    return () => {
-      scene.environment = null;
-      env.dispose();
-    };
-  }, [gl, scene]);
-  return (
-    <>
-      <ambientLight intensity={0.6} />
-      <directionalLight position={[-3, 5, 6]} intensity={1.8} />
-      <pointLight position={[4, 1, 3]} color="#ffb5a7" intensity={9} />
-    </>
-  );
-}
-
 function LCD({
   action,
   actionId,
@@ -106,7 +33,11 @@ function LCD({
     const t = clock.getElapsedTime();
     if (state.current.actionId !== actionId)
       state.current = { actionId, start: t, last: -1 };
-    const frame = reducedMotion ? 0 : Math.floor(t * 5);
+    const frame = reducedMotion
+      ? t - state.current.start < 3.2
+        ? 0
+        : 1
+      : Math.floor(t * 5);
     if (state.current.last === frame) return;
     state.current.last = frame;
     const ctx = canvas.getContext("2d")!;
@@ -164,279 +95,10 @@ function LCD({
     texture.needsUpdate = true;
   });
   return (
-    <mesh position={[0, 0.04, 0.746]}>
+    <mesh position={[0, 0.04, 0.419]}>
       <planeGeometry args={[1.18, 1.33]} />
       <meshBasicMaterial map={texture} toneMapped={false} />
     </mesh>
-  );
-}
-
-function PetModel(props: Props) {
-  const rig = useRef<THREE.Group>(null);
-  const movement = useRef({
-    angle: -0.07,
-    velocity: 0,
-    target: 0,
-    dragging: false,
-    lastX: 0,
-  });
-  const apple = useMemo(makeApple, []);
-  const bezel = useMemo(
-    () =>
-      new THREE.ExtrudeGeometry(roundedRect(1.61, 1.84, 0.18), {
-        depth: 0.22,
-        bevelEnabled: true,
-        bevelSize: 0.06,
-        bevelThickness: 0.035,
-        bevelSegments: 3,
-      }),
-    [],
-  );
-  const inset = useMemo(
-    () => new THREE.ShapeGeometry(roundedRect(1.29, 1.45, 0.05)),
-    [],
-  );
-  const star = useMemo(
-    () =>
-      new THREE.ExtrudeGeometry(starShape(), {
-        depth: 0.025,
-        bevelEnabled: true,
-        bevelSize: 0.02,
-        bevelThickness: 0.025,
-        bevelSegments: 2,
-      }),
-    [],
-  );
-  const curve = useMemo(
-    () =>
-      new THREE.CatmullRomCurve3(
-        [
-          new THREE.Vector3(-0.05, 0.6, 0),
-          new THREE.Vector3(0.26, -0.12, 0.02),
-          new THREE.Vector3(-0.23, -1.53, 0.05),
-          new THREE.Vector3(-0.86, -2.95, 0.04),
-          new THREE.Vector3(-1.1, -2.83, 0.02),
-          new THREE.Vector3(-0.8, -1.46, 0),
-          new THREE.Vector3(-0.36, -0.08, 0),
-        ],
-        true,
-      ),
-    [],
-  );
-  const cord = useMemo(
-    () => new THREE.TubeGeometry(curve, 100, 0.018, 6, true),
-    [curve],
-  );
-  const beads = useMemo(
-    () => Array.from({ length: 44 }, (_, i) => curve.getPointAt(i / 44)),
-    [curve],
-  );
-  useEffect(
-    () => () => {
-      apple.dispose();
-      bezel.dispose();
-      inset.dispose();
-      star.dispose();
-      cord.dispose();
-    },
-    [apple, bezel, inset, star, cord],
-  );
-  useEffect(() => {
-    if (props.actionId && !props.reducedMotion)
-      movement.current.velocity += props.action === "celebrate" ? 1.3 : 0.6;
-  }, [props.actionId, props.action, props.reducedMotion]);
-  useFrame(({ clock }, dt) => {
-    const m = movement.current;
-    const idle = props.reducedMotion
-      ? 0
-      : Math.sin(clock.elapsedTime * 0.85) * 0.035;
-    const next = springStep(
-      m.angle,
-      m.velocity,
-      m.dragging ? m.target : idle,
-      dt,
-    );
-    m.angle = next.angle;
-    m.velocity = next.velocity;
-    if (rig.current) {
-      rig.current.rotation.z = m.angle;
-      rig.current.rotation.y = Math.sin(m.angle * 1.8) * 0.4;
-    }
-  });
-  function down(e: ThreeEvent<PointerEvent>) {
-    e.stopPropagation();
-    movement.current.dragging = true;
-    movement.current.lastX = e.clientX;
-    movement.current.target = movement.current.angle;
-    (e.target as unknown as Element).setPointerCapture(e.pointerId);
-  }
-  function move(e: ThreeEvent<PointerEvent>) {
-    if (!movement.current.dragging) return;
-    movement.current.target = THREE.MathUtils.clamp(
-      movement.current.target + (e.clientX - movement.current.lastX) * 0.004,
-      -0.48,
-      0.48,
-    );
-    movement.current.lastX = e.clientX;
-  }
-  function up(e: ThreeEvent<PointerEvent>) {
-    movement.current.dragging = false;
-    (e.target as unknown as Element).releasePointerCapture(e.pointerId);
-  }
-  return (
-    <group ref={rig} position={[0, 3.45, 0]}>
-      <mesh geometry={cord}>
-        <meshStandardMaterial color="#cf7a8a" metalness={0.5} roughness={0.3} />
-      </mesh>
-      {beads.map((p, i) => (
-        <mesh key={i} position={p}>
-          <sphereGeometry args={[0.067, 14, 10]} />
-          <meshPhysicalMaterial
-            color="#efa6b8"
-            metalness={0.24}
-            roughness={0.22}
-            clearcoat={1}
-          />
-        </mesh>
-      ))}
-      <group position={[0.05, -4.08, 0]} rotation={[0.015, -0.13, -0.025]}>
-        <mesh position={[-0.94, 1.21, 0.02]} rotation={[0, 0.1, -0.4]}>
-          <torusGeometry args={[0.14, 0.046, 12, 32]} />
-          <meshPhysicalMaterial
-            color="#e95769"
-            roughness={0.2}
-            metalness={0.2}
-            clearcoat={1}
-          />
-        </mesh>
-        <mesh
-          geometry={apple}
-          position={[0, 0, -0.2]}
-          onPointerDown={down}
-          onPointerMove={move}
-          onPointerUp={up}
-          onPointerCancel={up}
-          onLostPointerCapture={() => {
-            movement.current.dragging = false;
-          }}
-        >
-          <meshPhysicalMaterial
-            color="#e82430"
-            roughness={0.22}
-            metalness={0.04}
-            clearcoat={1}
-            clearcoatRoughness={0.12}
-          />
-        </mesh>
-        <mesh position={[0.16, 1.54, -0.01]} rotation={[0, 0, -0.43]}>
-          <capsuleGeometry args={[0.11, 0.38, 6, 16]} />
-          <meshPhysicalMaterial
-            color="#b45435"
-            roughness={0.4}
-            clearcoat={0.6}
-          />
-        </mesh>
-        <mesh
-          position={[-0.21, 1.54, 0.02]}
-          rotation={[0, -0.18, -0.67]}
-          scale={[0.29, 0.13, 0.095]}
-        >
-          <sphereGeometry args={[1, 24, 16]} />
-          <meshPhysicalMaterial
-            color="#83b94a"
-            roughness={0.3}
-            clearcoat={0.8}
-          />
-        </mesh>
-        <mesh geometry={bezel} position={[0, 0.05, 0.48]}>
-          <meshPhysicalMaterial
-            color="#fff0ad"
-            roughness={0.37}
-            clearcoat={0.5}
-          />
-        </mesh>
-        <mesh geometry={inset} position={[0, 0.04, 0.74]}>
-          <meshStandardMaterial color="#665f3b" roughness={0.4} />
-        </mesh>
-        <LCD
-          action={props.action}
-          actionId={props.actionId}
-          reducedMotion={props.reducedMotion}
-        />
-        {[-1, 1].flatMap((side) =>
-          [-0.52, 0.03, 0.57].map((y, i) => (
-            <group key={`${side}-${i}`} position={[side * 0.744, y, 0.76]}>
-              {Array.from({ length: 5 }, (_, j) => (
-                <mesh
-                  key={j}
-                  position={[
-                    Math.cos((j / 5) * Math.PI * 2) * 0.05,
-                    Math.sin((j / 5) * Math.PI * 2) * 0.05,
-                    0,
-                  ]}
-                  scale={[0.045, 0.045, 0.023]}
-                >
-                  <sphereGeometry args={[1, 10, 8]} />
-                  <meshStandardMaterial color={i % 2 ? "#e98b77" : "#fffbed"} />
-                </mesh>
-              ))}
-              <mesh position={[0, 0, 0.02]}>
-                <sphereGeometry args={[0.025, 10, 8]} />
-                <meshStandardMaterial color="#b87937" />
-              </mesh>
-            </group>
-          )),
-        )}
-        {[
-          [-1.07, 0.76, 0.43],
-          [1.01, -0.68, 0.43],
-          [-1.08, -0.38, 0.43],
-        ].map((p, i) => (
-          <mesh
-            key={i}
-            geometry={star}
-            position={p as [number, number, number]}
-            rotation={[0, 0, i * 0.3]}
-          >
-            <meshPhysicalMaterial
-              color="#d42530"
-              roughness={0.3}
-              clearcoat={1}
-            />
-          </mesh>
-        ))}
-        {(["feed", "play", "sleep"] as const).map((action, i) => (
-          <mesh
-            key={action}
-            position={[(i - 1) * 0.47, -1.11 - (i === 1 ? 0.045 : 0), 0.47]}
-            rotation={[Math.PI / 2, 0, 0]}
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              props.onAction(action);
-            }}
-          >
-            <cylinderGeometry args={[0.125, 0.14, 0.14, 32]} />
-            <meshPhysicalMaterial
-              color={i === 1 ? "#fb7975" : "#dd3038"}
-              roughness={0.24}
-              clearcoat={1}
-            />
-          </mesh>
-        ))}
-        <mesh
-          position={[1.19, 0.62, -0.01]}
-          rotation={[0, 0, -0.4]}
-          scale={[0.22, 0.28, 0.23]}
-        >
-          <sphereGeometry args={[1, 24, 16]} />
-          <meshPhysicalMaterial
-            color="#fff6e3"
-            roughness={0.24}
-            clearcoat={1}
-          />
-        </mesh>
-      </group>
-    </group>
   );
 }
 
@@ -468,14 +130,26 @@ export default function PetScene(props: Props) {
   return (
     <SceneBoundary>
       <Canvas
+        shadows={{ type: THREE.VSMShadowMap }}
         camera={{ position: [0, 0.1, 9.2], fov: 40 }}
         dpr={[1, 1.7]}
-        gl={{ antialias: true, alpha: true }}
+        gl={{
+          antialias: true,
+          alpha: true,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 0.92,
+        }}
         style={{ touchAction: "pan-y" }}
-        aria-label="Interactive red apple virtual pet hanging from a pink bead chain. Drag the shell to swing it, or use the controls below."
+        aria-label="Interactive 3D Tamagotchi hanging from a pink bead chain. Drag to swing it, or use the pet controls."
       >
         <Studio />
-        <PetModel {...props} />
+        <PetModel {...props}>
+          <LCD
+            action={props.action}
+            actionId={props.actionId}
+            reducedMotion={props.reducedMotion}
+          />
+        </PetModel>
       </Canvas>
     </SceneBoundary>
   );

@@ -25,7 +25,7 @@ npm run dev
 
 Open http://localhost:3000. On PowerShell, use `Copy-Item .env.example .env.local` instead of `cp` if preferred. The original checkout already has its ignored `.env.local` configured.
 
-Without `NEXT_PUBLIC_CONVEX_URL`, the app uses local browser storage and labels that mode in the task panel.
+Without `NEXT_PUBLIC_CONVEX_URL`, the app uses local browser storage.
 
 ## The first version
 
@@ -34,7 +34,10 @@ Without `NEXT_PUBLIC_CONVEX_URL`, the app uses local browser storage and labels 
 - Add, complete, filter, and delete tasks. Completing one makes Miso celebrate.
 - The LCD animates an original 16 × 16 cat sprite, with blinking, bobbing, and action messages.
 - System reduced-motion preferences are respected.
-- The model is generated in `src/components/pet-scene.tsx`; it needs no external model or image assets. WebGL is required for 3D; the task list also works without it.
+- The flat background defaults to peach pink with a crisp pixel edge along the bottom. The lower-left controls select background style, one of five colours, or one of five Tamagotchi shapes. Choices are saved on this browser.
+- The pixel background is ready; the other four background slots are reserved for future supplied artwork.
+- Original apple, egg, heart, star, and cat shells are generated in `src/components/pet-model.tsx` and `src/lib/model-geometry.ts`. They have smooth curved surfaces, case seams, recessed buttons, LCD glass, and physically based materials under studio lighting. WebGL is required for 3D; the task list also works without it.
+- The [BlenderKit Tamagotchi reference](https://www.blenderkit.com/asset-gallery-detail/c5906a4c-883a-4532-bf58-c4d90dd80060/) was inspected during refinement. Its download endpoint was unavailable, so no BlenderKit model is bundled or redistributed.
 
 ## Convex
 
@@ -54,10 +57,10 @@ npm run typecheck
 npm run build
 ```
 
-The unit tests cover title validation, pendulum stability, and the pixel sprite bounds. The initial implementation was also checked in a headless browser for WebGL rendering, task creation/completion/deletion, filters, persistence, browser isolation, pet controls, and narrow layouts.
+The unit tests cover title validation, pendulum stability, pixel sprite bounds, appearance restoration, and geometry validity for all five shells. Browser checks cover WebGL rendering, task creation/completion/deletion, filters, persistence, browser isolation, pet controls, all appearance options, and narrow layouts.
 
 ## Deploying later
 
 Pushes go to `main` on [Sarschi03/SLAY-HACKS](https://github.com/Sarschi03/SLAY-HACKS). To host the app, connect that repository to a Next.js host and configure `NEXT_PUBLIC_CONVEX_URL`. For production, create a production Convex deployment with `npx convex deploy` and use its URL. GitHub source hosting itself does not run the Next.js app.
 
-Google Fonts supplies DM Sans and Space Grotesk, with local sans-serif fallbacks when unavailable. The reference images guided the original procedural model and sprite; they are not redistributed in the repository.
+Google Fonts supplies DM Sans, with a local sans-serif fallback when unavailable. The reference images guided the original procedural model and sprite; they are not redistributed in the repository.
