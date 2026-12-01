@@ -21,6 +21,9 @@ type Props = {
   children: ReactNode;
 };
 
+const BODY_POSITION: [number, number, number] = [0.05, -4.08, 0];
+const BODY_ROTATION: [number, number, number] = [0.065, -0.25, -0.025];
+
 export function Studio() {
   const { gl, scene } = useThree();
   useEffect(() => {
@@ -28,7 +31,7 @@ export function Studio() {
     const room = new RoomEnvironment();
     const environment = generator.fromScene(room, 0.04);
     scene.environment = environment.texture;
-    scene.environmentIntensity = 0.85;
+    scene.environmentIntensity = 0.7;
     room.dispose();
     generator.dispose();
     return () => {
@@ -106,9 +109,9 @@ function Button({
           <sphereGeometry args={[0.12, 32, 20]} />
           <meshPhysicalMaterial
             color={colour}
-            roughness={0.35}
-            clearcoat={0.45}
-            clearcoatRoughness={0.3}
+            roughness={0.68}
+            clearcoat={0.12}
+            clearcoatRoughness={0.6}
           />
         </mesh>
       </group>
@@ -166,25 +169,30 @@ export function PetModel(props: Props) {
     return map;
   }, []);
   const attachment = useMemo(() => {
-    const points = {
-      apple: [-0.93, 1.34],
-      classic: [-0.77, 1.18],
-      heart: [-0.97, 1.31],
-      star: [-0.94, 1.02],
-      cat: [-1.06, 1.39],
+    const top = {
+      apple: 1.62,
+      classic: 1.82,
+      heart: 1.4,
+      star: 2.1,
+      cat: 1.54,
     };
-    return points[props.variant];
+    return new THREE.Vector3(0, top[props.variant], -0.07);
   }, [props.variant]);
   const chain = useMemo(() => {
-    const x = attachment[0] + 0.05,
-      y = attachment[1] - 4.08;
+    // The eyelet lives inside the tilted body. Apply that same transform so
+    // the chain meets the eyelet exactly for every shell and swing angle.
+    const anchor = attachment
+      .clone()
+      .applyEuler(new THREE.Euler(...BODY_ROTATION))
+      .add(new THREE.Vector3(...BODY_POSITION));
+    const { x, y, z } = anchor;
     const curve = new THREE.CatmullRomCurve3(
       [
         new THREE.Vector3(-0.05, 1.8, -0.04),
         new THREE.Vector3(0.26, 0.65, -0.04),
-        new THREE.Vector3(x + 0.17, y + 0.3, 0.01),
-        new THREE.Vector3(x, y + 0.04, 0.02),
-        new THREE.Vector3(x - 0.17, y + 0.28, -0.02),
+        new THREE.Vector3(x + 0.16, y + 0.3, z),
+        new THREE.Vector3(x, y - 0.045, z + 0.015),
+        new THREE.Vector3(x - 0.16, y + 0.3, z),
         new THREE.Vector3(-0.33, 0.65, -0.05),
       ],
       true,
@@ -279,7 +287,7 @@ export function PetModel(props: Props) {
         <meshStandardMaterial
           color="#b88b92"
           metalness={0.95}
-          roughness={0.28}
+          roughness={0.42}
         />
       </mesh>
       <instancedMesh
@@ -291,22 +299,18 @@ export function PetModel(props: Props) {
         <meshPhysicalMaterial
           color="#e7a9b5"
           metalness={0.65}
-          roughness={0.23}
-          clearcoat={1}
-          clearcoatRoughness={0.18}
+          roughness={0.42}
+          clearcoat={0.2}
+          clearcoatRoughness={0.5}
         />
       </instancedMesh>
-      <group position={[0.05, -4.08, 0]} rotation={[0.065, -0.25, -0.025]}>
-        <mesh
-          castShadow
-          position={[attachment[0], attachment[1], -0.07]}
-          rotation={[0, 0.25, -0.4]}
-        >
+      <group position={BODY_POSITION} rotation={BODY_ROTATION}>
+        <mesh castShadow position={attachment}>
           <torusGeometry args={[0.125, 0.037, 20, 64]} />
           <meshStandardMaterial
             color="#d7b6ac"
             metalness={0.95}
-            roughness={0.22}
+            roughness={0.4}
           />
         </mesh>
         <mesh
@@ -323,13 +327,13 @@ export function PetModel(props: Props) {
         >
           <meshPhysicalMaterial
             color={pet.colour}
-            roughness={0.34}
+            roughness={0.72}
             roughnessMap={texture}
             metalness={0}
-            clearcoat={0.8}
-            clearcoatRoughness={0.22}
+            clearcoat={0.08}
+            clearcoatRoughness={0.65}
             ior={1.46}
-            specularIntensity={0.65}
+            specularIntensity={0.35}
           />
         </mesh>
         <mesh geometry={seam} position={[0, 0, -0.13]}>
@@ -346,7 +350,7 @@ export function PetModel(props: Props) {
           <>
             <mesh
               castShadow
-              position={[0.14, 1.53, -0.11]}
+              position={[0.27, 1.53, -0.11]}
               rotation={[0, 0.2, -0.38]}
             >
               <capsuleGeometry args={[0.095, 0.32, 10, 24]} />
@@ -361,8 +365,8 @@ export function PetModel(props: Props) {
               <sphereGeometry args={[1, 36, 24]} />
               <meshPhysicalMaterial
                 color="#6e8d4a"
-                roughness={0.45}
-                clearcoat={0.35}
+                roughness={0.65}
+                clearcoat={0.08}
               />
             </mesh>
           </>
@@ -378,9 +382,9 @@ export function PetModel(props: Props) {
         >
           <meshPhysicalMaterial
             color="#ece2cd"
-            roughness={0.32}
-            clearcoat={0.35}
-            clearcoatRoughness={0.35}
+            roughness={0.62}
+            clearcoat={0.1}
+            clearcoatRoughness={0.6}
           />
         </mesh>
         <mesh geometry={inset} position={[0, 0.04, 0.408]}>
