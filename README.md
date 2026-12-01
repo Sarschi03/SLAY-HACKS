@@ -33,7 +33,7 @@ Without `NEXT_PUBLIC_CONVEX_URL`, the app uses local browser storage and labels 
 - Press the three physical device buttons or the accessible controls below it to feed, play, or nap.
 - Add, complete, filter, and delete tasks. Completing one makes Miso celebrate.
 - The LCD animates an original 16 × 16 cat sprite, with blinking, bobbing, and action messages.
-- Sound is optional and off by default. System reduced-motion preferences are respected.
+- System reduced-motion preferences are respected.
 - The model is generated in `src/components/pet-scene.tsx`; it needs no external model or image assets. WebGL is required for 3D; the task list also works without it.
 
 ## Convex

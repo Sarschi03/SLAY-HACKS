@@ -9,7 +9,6 @@ import {
 } from "convex/react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import {
-  Apple,
   Check,
   CheckCheck,
   Cookie,
@@ -18,8 +17,6 @@ import {
   Plus,
   Sparkles,
   Trash2,
-  Volume2,
-  VolumeX,
   X,
 } from "lucide-react";
 import { api } from "../../convex/_generated/api";
@@ -139,11 +136,9 @@ function Experience({ store }: { store: TaskStore }) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [busy, setBusy] = useState<string[]>([]);
-  const [sound, setSound] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [message, setMessage] = useState("A little focus. A little company.");
   const [about, setAbout] = useState(false);
-  const audio = useRef<AudioContext | null>(null);
   const aboutDialog = useRef<HTMLDialogElement>(null);
   const tasks = store.tasks || [];
   const done = tasks.filter((t) => t.completed).length;
@@ -157,12 +152,6 @@ function Experience({ store }: { store: TaskStore }) {
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
-  useEffect(
-    () => () => {
-      void audio.current?.close();
-    },
-    [],
-  );
   useEffect(() => {
     if (about) aboutDialog.current?.showModal();
   }, [about]);
@@ -178,33 +167,6 @@ function Experience({ store }: { store: TaskStore }) {
         celebrate: "One less to-do. One very happy cat.",
       }[next],
     );
-    if (sound) {
-      try {
-        audio.current ??= new AudioContext();
-        const ctx = audio.current;
-        void ctx.resume();
-        [523.25, 659.25, 783.99].forEach((frequency, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.value = frequency;
-          const start = ctx.currentTime + i * 0.09;
-          gain.gain.setValueAtTime(0, start);
-          gain.gain.linearRampToValueAtTime(0.035, start + 0.01);
-          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(start);
-          osc.stop(start + 0.17);
-          osc.onended = () => {
-            osc.disconnect();
-            gain.disconnect();
-          };
-        });
-      } catch {
-        setSound(false);
-      }
-    }
   }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -238,25 +200,6 @@ function Experience({ store }: { store: TaskStore }) {
   }
   return (
     <div className="app-shell">
-      <header className="site-header">
-        <a className="brand" href="/" aria-label="Slay Hacks home">
-          <span className="brand-icon">
-            <Apple size={21} strokeWidth={2.2} />
-          </span>
-          SLAY HACKS
-        </a>
-        <div className="header-right">
-          <span className="header-note">a softer kind of productive</span>
-          <button
-            className="icon-button"
-            onClick={() => setSound(!sound)}
-            aria-label={sound ? "Mute pet sounds" : "Enable pet sounds"}
-            aria-pressed={sound}
-          >
-            {sound ? <Volume2 size={19} /> : <VolumeX size={19} />}
-          </button>
-        </div>
-      </header>
       <main>
         <section className="pet-column" aria-label="Your virtual pet">
           <div className="pet-topline">
@@ -502,7 +445,7 @@ function Experience({ store }: { store: TaskStore }) {
           </p>
           <p>
             Drag the apple to swing it. Use the three buttons to feed, play, or
-            nap. Sound is off until you turn it on.
+            nap.
           </p>
           <button
             className="modal-done"
