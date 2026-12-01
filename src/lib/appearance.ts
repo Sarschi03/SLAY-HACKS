@@ -8,10 +8,21 @@ export const COLOURS = [
 
 export const BACKGROUNDS = [
   { id: "pixels", name: "Pixel edge" },
-  { id: "background-2", name: "Background 2", pending: true },
-  { id: "background-3", name: "Background 3", pending: true },
-  { id: "background-4", name: "Background 4", pending: true },
-  { id: "background-5", name: "Background 5", pending: true },
+  { id: "clouds", name: "Clouds" },
+  { id: "meadow", name: "Meadow" },
+  { id: "ocean", name: "Ocean" },
+  { id: "stars", name: "Starlight" },
+] as const;
+
+export const SHELL_COLOURS = [
+  { id: "original", name: "Original", value: null },
+  { id: "red", name: "Cherry red", value: "#c73845" },
+  { id: "rose", name: "Dusty rose", value: "#d18b9d" },
+  { id: "butter", name: "Butter", value: "#d8b775" },
+  { id: "sage", name: "Sage", value: "#8b9b74" },
+  { id: "sky", name: "Sky", value: "#86a5bd" },
+  { id: "lavender", name: "Lavender", value: "#aa99c3" },
+  { id: "pearl", name: "Pearl", value: "#e7d5c9" },
 ] as const;
 
 export const PETS = [
@@ -23,15 +34,25 @@ export const PETS = [
 ] as const;
 
 export type PetVariant = (typeof PETS)[number]["id"];
+export type BackgroundKind = (typeof BACKGROUNDS)[number]["id"];
+export type ShellColour = (typeof SHELL_COLOURS)[number]["id"];
 export type Appearance = {
   colour: (typeof COLOURS)[number]["id"];
-  background: string;
+  background: BackgroundKind;
   pet: PetVariant;
+  shellColours: Record<PetVariant, ShellColour>;
 };
 export const DEFAULT_APPEARANCE: Appearance = {
   colour: "peach",
   background: "pixels",
   pet: "apple",
+  shellColours: {
+    apple: "original",
+    classic: "original",
+    heart: "original",
+    star: "original",
+    cat: "original",
+  },
 };
 
 export function readAppearance(raw: string | null): Appearance {
@@ -41,10 +62,28 @@ export function readAppearance(raw: string | null): Appearance {
       colour: COLOURS.some((c) => c.id === saved?.colour)
         ? saved.colour
         : "peach",
-      background: "pixels",
+      background: BACKGROUNDS.some((b) => b.id === saved?.background)
+        ? saved.background
+        : "pixels",
       pet: PETS.some((p) => p.id === saved?.pet) ? saved.pet : "apple",
+      shellColours: Object.fromEntries(
+        PETS.map((p) => [
+          p.id,
+          SHELL_COLOURS.some((c) => c.id === saved?.shellColours?.[p.id])
+            ? saved.shellColours[p.id]
+            : "original",
+        ]),
+      ) as Record<PetVariant, ShellColour>,
     };
   } catch {
     return DEFAULT_APPEARANCE;
   }
+}
+
+export function getShellColour(appearance: Appearance) {
+  const original = PETS.find((p) => p.id === appearance.pet)!.colour;
+  return (
+    SHELL_COLOURS.find((c) => c.id === appearance.shellColours[appearance.pet])
+      ?.value ?? original
+  );
 }

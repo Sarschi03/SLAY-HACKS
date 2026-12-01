@@ -4,7 +4,7 @@ import { ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import { ReactNode, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { PETS, PetVariant } from "@/lib/appearance";
+import { PetVariant } from "@/lib/appearance";
 import { PetAction, springStep } from "@/lib/pet";
 import {
   bodyOutline,
@@ -14,6 +14,7 @@ import {
 
 type Props = {
   variant: PetVariant;
+  shellColour: string;
   action: PetAction;
   actionId: number;
   onAction: (action: PetAction) => void;
@@ -31,7 +32,7 @@ export function Studio() {
     const room = new RoomEnvironment();
     const environment = generator.fromScene(room, 0.04);
     scene.environment = environment.texture;
-    scene.environmentIntensity = 0.7;
+    scene.environmentIntensity = 0.55;
     room.dispose();
     generator.dispose();
     return () => {
@@ -41,11 +42,11 @@ export function Studio() {
   }, [gl, scene]);
   return (
     <>
-      <ambientLight intensity={0.18} />
+      <ambientLight intensity={0.14} />
       <directionalLight
         castShadow
-        position={[-3.5, 6, 8]}
-        intensity={1.6}
+        position={[-4, 5, 7]}
+        intensity={1.25}
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-5}
         shadow-camera-right={5}
@@ -56,7 +57,16 @@ export function Studio() {
         shadow-radius={5}
         shadow-blurSamples={12}
       />
-      <directionalLight position={[4, 1, -3]} intensity={0.7} color="#fff1e9" />
+      <directionalLight
+        position={[3, -1, 5]}
+        intensity={0.32}
+        color="#fff5eb"
+      />
+      <directionalLight
+        position={[4, 1, -3]}
+        intensity={0.45}
+        color="#fff1e9"
+      />
       <mesh receiveShadow position={[0, 0, -0.9]}>
         <planeGeometry args={[100, 100]} />
         <shadowMaterial transparent opacity={0.075} depthWrite={false} />
@@ -129,7 +139,13 @@ export function PetModel(props: Props) {
     dragging: false,
     lastX: 0,
   });
-  const pet = PETS.find((p) => p.id === props.variant)!;
+  const buttonColour = useMemo(
+    () =>
+      new THREE.Color(props.shellColour)
+        .lerp(new THREE.Color("#57463d"), 0.25)
+        .getStyle(),
+    [props.shellColour],
+  );
   const outline = useMemo(() => bodyOutline(props.variant), [props.variant]);
   const shell = useMemo(
     () => smoothExtrusion(outline, 0.24, 0.2, 0.15),
@@ -143,6 +159,13 @@ export function PetModel(props: Props) {
     );
     return smoothExtrusion(shape, 0.075, 0.035);
   }, []);
+  const seal = useMemo(() => {
+    const shape = roundedRect(1.65, 1.87, 0.18);
+    shape.holes.push(
+      new THREE.Path(roundedRect(1.49, 1.71, 0.13).getPoints(32)),
+    );
+    return smoothExtrusion(shape, 0.008, 0.008);
+  }, []);
   const inset = useMemo(
     () => new THREE.ShapeGeometry(roundedRect(1.3, 1.46, 0.06)),
     [],
@@ -153,19 +176,19 @@ export function PetModel(props: Props) {
   );
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 64;
+    canvas.width = canvas.height = 128;
     const ctx = canvas.getContext("2d")!;
-    const image = ctx.createImageData(64, 64);
+    const image = ctx.createImageData(128, 128);
     let seed = 47;
     for (let i = 0; i < image.data.length; i += 4) {
       seed = (seed * 1664525 + 1013904223) >>> 0;
-      const shade = 190 + (seed % 50);
+      const shade = 220 + (seed % 20);
       image.data.set([shade, shade, shade, 255], i);
     }
     ctx.putImageData(image, 0, 0);
     const map = new THREE.CanvasTexture(canvas);
     map.wrapS = map.wrapT = THREE.RepeatWrapping;
-    map.repeat.set(10, 10);
+    map.repeat.set(6, 6);
     return map;
   }, []);
   const attachment = useMemo(() => {
@@ -225,11 +248,12 @@ export function PetModel(props: Props) {
   useEffect(
     () => () => {
       bezel.dispose();
+      seal.dispose();
       inset.dispose();
       glass.dispose();
       texture.dispose();
     },
-    [bezel, inset, glass, texture],
+    [bezel, seal, inset, glass, texture],
   );
   useEffect(() => {
     if (props.actionId && !props.reducedMotion)
@@ -335,18 +359,20 @@ export function PetModel(props: Props) {
           }}
         >
           <meshPhysicalMaterial
-            color={pet.colour}
-            roughness={0.72}
+            color={props.shellColour}
+            roughness={0.7}
             roughnessMap={texture}
+            bumpMap={texture}
+            bumpScale={0.0015}
             metalness={0}
-            clearcoat={0.08}
-            clearcoatRoughness={0.65}
-            ior={1.46}
-            specularIntensity={0.35}
+            clearcoat={0.1}
+            clearcoatRoughness={0.55}
+            ior={1.47}
+            specularIntensity={0.4}
           />
         </mesh>
         <mesh geometry={seam} position={[0, 0, -0.13]}>
-          <meshStandardMaterial color={pet.colour} roughness={0.65} />
+          <meshStandardMaterial color={props.shellColour} roughness={0.7} />
         </mesh>
         <mesh
           geometry={seam}
@@ -383,6 +409,9 @@ export function PetModel(props: Props) {
         <mesh geometry={inset} position={[0, 0.04, 0.282]} receiveShadow>
           <meshStandardMaterial color="#514d43" roughness={0.65} />
         </mesh>
+        <mesh geometry={seal} position={[0, 0.04, 0.292]}>
+          <meshStandardMaterial color="#66564d" roughness={0.85} />
+        </mesh>
         <mesh
           geometry={bezel}
           position={[0, 0.04, 0.31]}
@@ -418,7 +447,7 @@ export function PetModel(props: Props) {
             index={i}
             action={a}
             onAction={props.onAction}
-            colour={props.variant === "apple" ? "#a92331" : "#e8ddd3"}
+            colour={buttonColour}
           />
         ))}
         {[-1, 1].map((side) => (
@@ -427,7 +456,7 @@ export function PetModel(props: Props) {
             position={[side * 0.83, -0.64, -0.455]}
             rotation={[0, Math.PI, 0]}
           >
-            <mesh>
+            <mesh rotation={[Math.PI / 2, 0, 0]}>
               <cylinderGeometry args={[0.044, 0.044, 0.014, 24]} />
               <meshStandardMaterial
                 color="#7b7673"
@@ -435,9 +464,13 @@ export function PetModel(props: Props) {
                 roughness={0.32}
               />
             </mesh>
+            <mesh position={[0, 0, 0.009]}>
+              <boxGeometry args={[0.048, 0.008, 0.003]} />
+              <meshStandardMaterial color="#47413d" roughness={0.7} />
+            </mesh>
           </group>
         ))}
-        <group position={[1.15, -0.28, -0.07]} rotation={[0, Math.PI / 2, 0]}>
+        <group position={[1.55, -0.28, -0.12]} rotation={[0, Math.PI / 2, 0]}>
           {[-0.12, 0, 0.12].map((y) => (
             <mesh key={y} position={[0, y, 0]}>
               <capsuleGeometry args={[0.012, 0.12, 4, 8]} />

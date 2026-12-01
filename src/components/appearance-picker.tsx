@@ -11,9 +11,25 @@ import {
   Star,
   X,
 } from "lucide-react";
-import { Appearance, BACKGROUNDS, COLOURS, PETS } from "@/lib/appearance";
+import {
+  Appearance,
+  BACKGROUNDS,
+  COLOURS,
+  PETS,
+  SHELL_COLOURS,
+  getShellColour,
+} from "@/lib/appearance";
 
 const icons = { apple: Apple, egg: Egg, heart: Heart, star: Star, cat: Cat };
+const previews = {
+  pixels: "M0 30h8v-6h8v8h8v-4h8v-8h8v12h8v16H0Z",
+  clouds: "M4 20h4v-4h4v-4h12v4h4v4h4v8H4ZM28 8h4V4h8v4h4v8H28Z",
+  meadow:
+    "M0 36h8v-4h12v4h12v-8h8v4h8v16H0ZM14 8h4v4h4v4h4v4h-8v10h-4V20H6v-4h4v-4h4Z",
+  ocean: "M0 24h8v-4h8v4h8v4h8v-4h8v-4h8v12H0ZM0 38h12v-4h12v4h12v-4h12v14H0Z",
+  stars:
+    "M10 8h4v4h4v4h-4v4h-4v-4H6v-4h4ZM34 26h4v4h4v4h-4v4h-4v-4h-4v-4h4ZM32 6h8v8h-8Z",
+};
 
 export function AppearancePicker({
   appearance,
@@ -128,7 +144,9 @@ export function AppearancePicker({
                   <button
                     key={p.id}
                     className="pet-option"
-                    style={{ background: p.colour }}
+                    style={{
+                      background: getShellColour({ ...appearance, pet: p.id }),
+                    }}
                     aria-label={p.name}
                     aria-pressed={appearance.pet === p.id}
                     onClick={() => onChange({ ...appearance, pet: p.id })}
@@ -144,20 +162,74 @@ export function AppearancePicker({
                 );
               })}
             {open === "background" &&
-              BACKGROUNDS.map((b, i) => (
+              BACKGROUNDS.map((b) => (
                 <button
                   key={b.id}
-                  className={`background-option ${i === 0 ? "pixel-thumb" : "pending-thumb"}`}
-                  aria-label={`${b.name}${i ? ": coming soon" : ""}`}
+                  className="background-option"
+                  aria-label={b.name}
                   aria-pressed={appearance.background === b.id}
-                  disabled={i > 0}
-                  title={i ? "Your future background" : b.name}
+                  onClick={() => onChange({ ...appearance, background: b.id })}
+                  title={b.name}
                 >
-                  <span>{i === 0 ? <Check size={16} /> : "+"}</span>
+                  <span className="background-preview">
+                    <svg
+                      viewBox="0 0 48 48"
+                      shapeRendering="crispEdges"
+                      aria-hidden="true"
+                    >
+                      <path d={previews[b.id]} />
+                    </svg>
+                    {appearance.background === b.id && (
+                      <span className="background-check">
+                        <Check size={12} />
+                      </span>
+                    )}
+                  </span>
+                  <span className="background-label">{b.name}</span>
                 </button>
               ))}
           </div>
-          {open === "background" && <p>Four more backgrounds coming soon.</p>}
+          {open === "pet" && (
+            <div className="shell-colour-picker">
+              <h3>
+                Shell colour <span>{pet.name}</span>
+              </h3>
+              <div
+                className="shell-options"
+                aria-label={`${pet.name} shell colours`}
+              >
+                {SHELL_COLOURS.map((c) => (
+                  <button
+                    key={c.id}
+                    className="shell-colour-option"
+                    aria-label={`${c.name} shell`}
+                    aria-pressed={
+                      appearance.shellColours[appearance.pet] === c.id
+                    }
+                    onClick={() =>
+                      onChange({
+                        ...appearance,
+                        shellColours: {
+                          ...appearance.shellColours,
+                          [appearance.pet]: c.id,
+                        },
+                      })
+                    }
+                  >
+                    <span
+                      className="shell-swatch"
+                      style={{ background: c.value ?? pet.colour }}
+                    >
+                      {appearance.shellColours[appearance.pet] === c.id && (
+                        <Check size={16} />
+                      )}
+                    </span>
+                    <span>{c.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       )}
     </div>

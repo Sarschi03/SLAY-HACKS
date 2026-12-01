@@ -11,6 +11,7 @@ type Props = {
   onAction: (action: PetAction) => void;
   reducedMotion: boolean;
   variant: PetVariant;
+  shellColour: string;
 };
 function LCD({
   action,

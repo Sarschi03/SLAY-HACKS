@@ -27,8 +27,10 @@ import {
   COLOURS,
   DEFAULT_APPEARANCE,
   readAppearance,
+  getShellColour,
 } from "@/lib/appearance";
 import { AppearancePicker } from "./appearance-picker";
+import { PixelBackground } from "./pixel-background";
 import { ProductivityPanel } from "./productivity-panel";
 import { TinyPlanner, errorMessage } from "./planner";
 import { REACTIONS, type ReactionEvent } from "@/lib/reactions";
@@ -293,16 +295,7 @@ function Experience({ store, owner }: { store: TaskStore; owner?: string }) {
         } as CSSProperties
       }
     >
-      <div className="space-background" aria-hidden="true">
-        <svg
-          className="pixel-floor"
-          viewBox="0 0 1440 48"
-          preserveAspectRatio="none"
-          shapeRendering="crispEdges"
-        >
-          <path d="M0 32H16V16H32V32H64V40H96V24H112V8H144V24H176V40H208V24H224V32H240V16H256V8H288V24H304V40H336V32H352V16H384V32H416V24H432V40H464V32H480V8H512V24H544V40H576V24H592V16H624V32H656V24H672V40H704V16H736V32H768V24H784V8H816V24H848V40H880V32H896V16H928V32H960V24H976V40H1008V32H1024V8H1056V24H1088V40H1120V24H1136V16H1168V32H1200V24H1216V40H1248V16H1280V32H1312V24H1328V8H1360V24H1392V40H1424V24H1440V48H0Z" />
-        </svg>
-      </div>
+      <PixelBackground kind={appearance.background} />
       <main>
         <section className="pet-column" aria-label="Your virtual pet">
           <div className="pet-stage">
@@ -313,6 +306,7 @@ function Experience({ store, owner }: { store: TaskStore; owner?: string }) {
                 onAction={react}
                 reducedMotion={reducedMotion}
                 variant={appearance.pet}
+                shellColour={getShellColour(appearance)}
               />
             </div>
           </div>

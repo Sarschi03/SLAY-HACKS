@@ -1469,6 +1469,312 @@ textarea:focus-visible {
     #b69c8d12 3px 4px
   );
 }
+
+/* Small stepped movements keep the scenes crisp and calm. */
+.pixel-scene {
+  --land-far: color-mix(in srgb, var(--space-colour) 28%, #b5cda4);
+  --land-near: color-mix(in srgb, var(--space-colour) 20%, #9fb58d);
+  --tree-far: color-mix(in srgb, var(--space-colour) 22%, #9eb390);
+  --tree-near: color-mix(in srgb, var(--space-colour) 15%, #7e9878);
+}
+.pixel-scene svg {
+  image-rendering: pixelated;
+}
+.pixel-scene .pixel-floor {
+  width: 100%;
+  overflow: visible;
+}
+.pixel-tide {
+  animation: pixel-tide 12s steps(4, end) infinite;
+}
+.pixel-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--space-edge);
+  pointer-events: none;
+}
+.pixel-cloud {
+  opacity: 0.62;
+  animation: pixel-cloud-drift 32s steps(8, end) infinite;
+}
+.pixel-sky > g:nth-child(2n) .pixel-cloud {
+  animation-delay: -12s;
+  animation-duration: 38s;
+  opacity: 0.42;
+}
+.pixel-sky > g:nth-child(3n) .pixel-cloud {
+  animation-delay: -21s;
+}
+.pixel-landscape {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 240px;
+  overflow: visible;
+  opacity: 0.87;
+}
+.pixel-hill-far {
+  fill: var(--land-far);
+}
+.pixel-hill-near {
+  fill: var(--land-near);
+}
+.pixel-trees-far {
+  fill: var(--tree-far);
+}
+.pixel-trees-near {
+  fill: var(--tree-near);
+}
+.pixel-trunk {
+  fill: color-mix(in srgb, var(--space-colour) 30%, #9a8570);
+}
+.pixel-leaves {
+  animation: pixel-breeze 14s steps(4, end) infinite;
+}
+.pixel-trees-far .pixel-leaves {
+  animation-delay: -5s;
+  animation-duration: 19s;
+}
+.pixel-trees-near > g:nth-child(2n) .pixel-leaves {
+  animation-delay: -8s;
+}
+.pixel-grass {
+  fill: var(--tree-near);
+}
+.pixel-flower-head {
+  fill: var(--space-edge);
+  animation: pixel-breeze 11s steps(3, end) infinite;
+}
+.pixel-flowers > g:nth-child(2n) .pixel-flower-head {
+  animation-delay: -6s;
+  fill: color-mix(in srgb, var(--space-edge) 50%, #eac58c);
+}
+.pixel-flower-centre {
+  fill: #c6a669;
+}
+.pixel-wave-far {
+  fill: color-mix(in srgb, var(--space-colour) 30%, #accbd0);
+  animation: pixel-wave 19s steps(6, end) infinite;
+}
+.pixel-wave-near {
+  fill: color-mix(in srgb, var(--space-colour) 20%, #8fb3bd);
+  animation: pixel-wave 14s steps(6, end) -7s infinite reverse;
+}
+.pixel-water-light {
+  fill: var(--space-edge);
+  opacity: 0.58;
+}
+.pixel-glint {
+  animation: pixel-glint 10s steps(4, end) infinite;
+}
+.pixel-glint:nth-child(2n) {
+  animation-delay: -5s;
+}
+.pixel-moon {
+  fill: var(--space-edge);
+  opacity: 0.65;
+  animation: pixel-moon-float 28s steps(4, end) infinite;
+}
+.pixel-moon-shade {
+  fill: color-mix(in srgb, var(--space-colour) 70%, var(--space-edge));
+}
+.pixel-star {
+  opacity: 0.3;
+}
+.pixel-star path {
+  animation: pixel-twinkle 13s steps(4, end) infinite;
+}
+.pixel-star-1 path {
+  animation-delay: -5s;
+  animation-duration: 17s;
+}
+.pixel-star-2 path {
+  animation-delay: -9s;
+  animation-duration: 20s;
+}
+.appearance-options .background-option {
+  aspect-ratio: auto;
+  min-height: 66px;
+  padding: 0;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: transparent;
+  border: 0;
+}
+.background-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 7px;
+  background: var(--space-colour);
+  border: 1px solid #9a7c6725;
+  overflow: hidden;
+}
+.background-preview svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--space-edge);
+}
+.background-option[aria-pressed="true"] .background-preview {
+  outline: 2px solid #896d5d;
+  outline-offset: 2px;
+}
+.background-check {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  border-radius: 50%;
+  background: #fffaf0;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+}
+.background-label {
+  font-size: 10px;
+  line-height: 1.35;
+  color: #957b6e;
+}
+.shell-colour-picker {
+  border-top: 1px solid #eadbd0;
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.shell-colour-picker h3 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.shell-colour-picker h3 > span {
+  font-size: 11px;
+  font-weight: 400;
+  color: #a68a7b;
+}
+.shell-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.shell-colour-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 4px 0;
+  min-height: 62px;
+  border-radius: 7px;
+  font-size: 10px;
+  color: #94796a;
+}
+.shell-swatch {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: #493d35;
+  box-shadow: inset 0 0 0 1px #5a443b20;
+}
+.shell-colour-option[aria-pressed="true"] .shell-swatch {
+  outline: 2px solid #7f6259;
+  outline-offset: 3px;
+}
+@keyframes pixel-tide {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+@keyframes pixel-cloud-drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(12px, -4px);
+  }
+}
+@keyframes pixel-breeze {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(2px, -2px);
+  }
+}
+@keyframes pixel-wave {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(12px, 4px);
+  }
+}
+@keyframes pixel-glint {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+@keyframes pixel-moon-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes pixel-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+@media (max-width: 760px) {
+  .pixel-landscape {
+    height: 180px;
+  }
+  .pixel-scene .pixel-floor {
+    height: 36px;
+  }
+  .shell-options {
+    gap: 7px;
+  }
+  .appearance-popover {
+    max-height: calc(100svh - 36px);
+    overflow-y: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pixel-scene * {
+    animation: none !important;
+  }
+}
 @media (max-width: 760px) {
   .mood-scale {
     gap: 5px;

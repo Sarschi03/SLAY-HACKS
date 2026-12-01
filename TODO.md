@@ -20,7 +20,7 @@
 - [x] Add a peach pink background with a crisp pixel edge along the bottom.
 - [x] Prepare five background slots with four reserved for supplied artwork.
 - [x] Verify model geometry, appearance persistence, task controls, and mobile layouts.
-- [ ] Replace the four reserved background slots when the artwork is supplied.
+- [x] Replace the four reserved background slots with original animated pixel scenes.
 
 ## Goals and adaptive productivity
 
@@ -43,3 +43,13 @@
 - [x] Support saving and editing today or a past day, with future dates disabled.
 - [x] Keep unlogged dates blank and align first entries to the actual day of the month.
 - [x] Test date alignment, leap years, workspace isolation, persistence, and compatibility with energy/motivation and pet rewards.
+
+## Animated scenes and shell customisation
+
+- [x] Gently animate the bottom pixel edge.
+- [x] Add pixel Clouds, Meadow, Ocean, and Starlight backgrounds.
+- [x] Keep scene motion subtle and respect reduced-motion preferences.
+- [x] Remodel the apple as a whole apple without a bite.
+- [x] Refine lighting, satin surface grain, screen gasket, and shell details.
+- [x] Add eight shell-colour choices with separate preferences for all five shapes.
+- [x] Preserve older appearance settings and independent background colours.

@@ -23,10 +23,9 @@ export function bodyOutline(variant: PetVariant) {
     s.bezierCurveTo(-0.5, 1.48, -1.34, 1.32, -1.4, 0.46);
     s.bezierCurveTo(-1.54, -0.48, -1.02, -1.35, -0.43, -1.34);
     s.bezierCurveTo(-0.2, -1.34, -0.16, -1.23, 0, -1.26);
-    s.bezierCurveTo(0.25, -1.24, 0.32, -1.35, 0.58, -1.31);
-    s.bezierCurveTo(1.05, -1.21, 1.36, -0.65, 1.4, -0.17);
-    s.bezierCurveTo(0.94, -0.01, 0.85, 0.53, 1.18, 0.83);
-    s.bezierCurveTo(1.27, 1.35, 0.44, 1.45, 0, 1.3);
+    s.bezierCurveTo(0.16, -1.23, 0.2, -1.34, 0.43, -1.34);
+    s.bezierCurveTo(1.02, -1.35, 1.54, -0.48, 1.4, 0.46);
+    s.bezierCurveTo(1.34, 1.32, 0.5, 1.48, 0, 1.3);
   } else if (variant === "heart") {
     s.moveTo(0, 1.12);
     s.bezierCurveTo(-0.55, 1.9, -1.65, 1.42, -1.56, 0.45);

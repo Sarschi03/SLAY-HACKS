@@ -29,14 +29,15 @@ Without `NEXT_PUBLIC_CONVEX_URL`, the app uses local browser storage.
 
 ## The first version
 
-- Drag the red shell horizontally and release it to swing the pet on its pink bead chain.
+- Drag the shell horizontally and release it to swing the pet on its pink bead chain.
 - Press the three physical device buttons or the accessible controls below it to feed, play, or nap.
 - Add, complete, filter, and delete tasks. Completing one makes Miso celebrate.
 - The LCD animates an original 16 × 16 cat sprite, with blinking, bobbing, and action messages.
 - System reduced-motion preferences are respected.
 - The flat background defaults to peach pink with a crisp pixel edge along the bottom. The lower-left controls select background style, one of five colours, or one of five Tamagotchi shapes. Choices are saved on this browser.
-- The pixel background is ready; the other four background slots are reserved for future supplied artwork.
-- Original apple, egg, heart, star, and cat shells are generated in `src/components/pet-model.tsx` and `src/lib/model-geometry.ts`. They have smooth curved surfaces, case seams, recessed buttons, LCD glass, and physically based materials under studio lighting. WebGL is required for 3D; the task list also works without it.
+- All five pixel scenes are available: Pixel Edge, Clouds, Meadow, Ocean, and Starlight. Their gentle stepped animations include the bottom pixel edge, drifting clouds, moving leaves and flowers, small waves, and twinkling stars. Motion pauses with the system's reduced-motion preference. The vector artwork is generated locally in `src/components/pixel-background.tsx` and needs no image downloads.
+- Open the pet chooser to select a shape and its shell colour. Original, Cherry Red, Dusty Rose, Butter, Sage, Sky, Lavender, and Pearl are available. Each of the five shapes remembers its own colour; background colour remains an independent choice. Old saved appearance settings remain compatible.
+- Original whole-apple, egg, heart, star, and cat shells are generated in `src/components/pet-model.tsx` and `src/lib/model-geometry.ts`. They have smooth curved surfaces, case seams, tonal recessed buttons, a screen gasket, LCD glass, and fine-grain satin materials under balanced studio lighting. WebGL is required for 3D; the task list also works without it.
 - The [BlenderKit Tamagotchi reference](https://www.blenderkit.com/asset-gallery-detail/c5906a4c-883a-4532-bf58-c4d90dd80060/) was inspected during refinement. Its download endpoint was unavailable, so no BlenderKit model is bundled or redistributed.
 
 ## Convex
