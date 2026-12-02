@@ -32,7 +32,9 @@ Without `NEXT_PUBLIC_CONVEX_URL`, the app uses local browser storage.
 - Drag the shell horizontally and release it to swing the pet on its pink bead chain.
 - Press the three physical device buttons or the accessible controls below it to feed, play, or nap.
 - Add, complete, filter, and delete tasks. Completing one makes Miso celebrate.
-- The LCD animates an original 16 × 16 cat sprite, with blinking, bobbing, and action messages.
+- First visits show an introduction and a separate naming step. Miso is the default; blank names reset to Miso. Names (up to 24 characters) can be edited in the pet chooser and persist in Convex, or browser storage in local mode, without resetting progress.
+- The LCD offers original 16 × 16 Cat, Bunny, and Face only characters, with the existing pet reactions and action messages. Change the character in the pet chooser; the choice persists alongside appearance settings.
+- Waiting tasks give the pet a gentle sad expression after two overdue days, or three days for undated tasks. Completing a task cheers it up for a day. This changes only the expression: no XP, food, happiness, or accessories are lost. Existing undated local tasks without a creation timestamp are not assumed to be old.
 - System reduced-motion preferences are respected.
 - The flat background defaults to peach pink with a crisp pixel edge along the bottom. The lower-left controls select background style, one of five colours, or one of five Tamagotchi shapes. Choices are saved on this browser.
 - All five pixel scenes are available: Pixel Edge, Clouds, Meadow, Ocean, and Starlight. Their gentle stepped animations include the bottom pixel edge, drifting clouds, moving leaves and flowers, small waves, and twinkling stars. Motion pauses with the system's reduced-motion preference. The vector artwork is generated locally in `src/components/pixel-background.tsx` and needs no image downloads.

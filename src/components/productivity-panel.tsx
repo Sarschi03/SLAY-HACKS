@@ -15,6 +15,7 @@ import type { Doc } from "../../convex/_generated/dataModel";
 import { GoalPlanner, errorMessage } from "./planner";
 import type { ReactionEvent } from "@/lib/reactions";
 import { MoodTracker } from "./mood-tracker";
+import { usePetName } from "./pet-name-context";
 
 export function ProductivityPanel({
   owner,
@@ -31,6 +32,7 @@ export function ProductivityPanel({
   onTinyMode: () => void;
   onRest: () => void;
 }) {
+  const petName = usePetName();
   const drafts = useQuery(api.planning.drafts, { owner });
   const goals = useQuery(api.goals.list, { owner }),
     stats = useQuery(api.pets.stats, { owner, day: today });
@@ -79,10 +81,12 @@ export function ProductivityPanel({
     <>
       <section
         className="productivity-card pet-stat-card"
-        aria-label="Miso's progress"
+        aria-label={`${petName}'s progress`}
       >
         <div>
-          <strong>Miso · Level {1 + Math.floor(xp / 100)}</strong>
+          <strong>
+            {petName} · Level {1 + Math.floor(xp / 100)}
+          </strong>
           <span>
             {xp} XP · {100 - (xp % 100)} to the next level
           </span>
@@ -102,7 +106,7 @@ export function ProductivityPanel({
         <progress
           max={100}
           value={xp % 100}
-          aria-label="Miso's level progress"
+          aria-label={`${petName}'s level progress`}
         />
       </section>
       <MoodTracker owner={owner} today={today} />
@@ -225,7 +229,7 @@ export function ProductivityPanel({
           <span className="field-help">{today}</span>
         </div>
         <p className="field-help">
-          Your pace can change. Miso's progress stays safe.
+          Your pace can change. {petName}'s progress stays safe.
         </p>
         <form
           onSubmit={(e) => {

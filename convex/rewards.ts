@@ -1,6 +1,7 @@
 import type { MutationCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { XP } from "../src/lib/planning";
+import { DEFAULT_PET_NAME } from "../src/lib/pet";
 
 export type ReactionEvent = {
   id: string;
@@ -15,21 +16,13 @@ export async function reward(
   type: ReactionEvent["type"],
   source: string,
   xp: number,
-  message: string,
+  message: string | ((name: string) => string),
 ): Promise<ReactionEvent[]> {
   const exists = await ctx.db
     .query("rewardEvents")
     .withIndex("by_event", (q) => q.eq("owner", owner).eq("eventKey", eventKey))
     .unique();
   if (exists) return [];
-  const id = await ctx.db.insert("rewardEvents", {
-    owner,
-    eventKey,
-    type,
-    source,
-    xp,
-    message,
-  });
   let pet = await ctx.db
     .query("pets")
     .withIndex("by_owner", (q) => q.eq("owner", owner))
@@ -44,8 +37,21 @@ export async function reward(
     });
     pet = (await ctx.db.get(id))!;
   }
+  const resolvedMessage =
+    typeof message === "function"
+      ? message(pet.name ?? DEFAULT_PET_NAME)
+      : message;
+  const id = await ctx.db.insert("rewardEvents", {
+    owner,
+    eventKey,
+    type,
+    source,
+    xp,
+    message: resolvedMessage,
+  });
   const beneficial = xp > 0 || type === "BREAK_COMPLETED";
   await ctx.db.patch(pet._id, {
+    ...(type === "TASK_COMPLETED" ? { lastTaskCompletedAt: Date.now() } : {}),
     xp: pet.xp + xp,
     happiness: Math.min(100, pet.happiness + (beneficial ? 5 : 0)),
     food: Math.min(100, pet.food + (xp > 0 ? 3 : 0)),
@@ -54,7 +60,7 @@ export async function reward(
         ? [...pet.accessories, "little-star"]
         : pet.accessories,
   });
-  return [{ id, type, xp, message }];
+  return [{ id, type, xp, message: resolvedMessage }];
 }
 export async function taskReward(ctx: MutationCtx, task: Doc<"tasks">) {
   return reward(
@@ -64,7 +70,7 @@ export async function taskReward(ctx: MutationCtx, task: Doc<"tasks">) {
     "TASK_COMPLETED",
     task._id,
     task.rewardBudget ?? XP[task.difficulty ?? "easy"],
-    `You finished “${task.title}”. Miso is cheering for you!`,
+    (name) => `You finished “${task.title}”. ${name} is cheering for you!`,
   );
 }
 
@@ -168,7 +174,8 @@ export async function recalculate(
         "GOAL_COMPLETED",
         goalId,
         100,
-        `You reached “${goal.title}”! Miso earned a little star keepsake with you.`,
+        (name) =>
+          `You reached “${goal.title}”! ${name} earned a little star keepsake with you.`,
       )),
     );
   return events;

@@ -14,6 +14,7 @@ import {
   type GoalPlan,
 } from "@/lib/planning";
 import type { ReactionEvent } from "@/lib/reactions";
+import { usePetName } from "./pet-name-context";
 
 export function errorMessage(error: unknown) {
   if (error instanceof z.ZodError)
@@ -178,6 +179,7 @@ export function PlanEditor({
   budget: number;
   tiny?: boolean;
 }) {
+  const petName = usePetName();
   const tasks = value.milestones.flatMap((m) => m.tasks);
   function update(
     mi: number,
@@ -333,7 +335,7 @@ export function PlanEditor({
               <span className="field-help">
                 {tiny
                   ? "Part of the original reward"
-                  : `${XP[t.difficulty]} XP for Miso`}
+                  : `${XP[t.difficulty]} XP for ${petName}`}
               </span>
             </div>
           ))}

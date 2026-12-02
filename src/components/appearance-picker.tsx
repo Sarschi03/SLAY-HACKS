@@ -19,6 +19,10 @@ import {
   SHELL_COLOURS,
   getShellColour,
 } from "@/lib/appearance";
+import { DEFAULT_PET_NAME } from "@/lib/pet";
+import { usePetName } from "./pet-name-context";
+import { errorMessage } from "./planner";
+import { SCREEN_CHARACTERS } from "@/lib/screen-characters";
 
 const icons = { apple: Apple, egg: Egg, heart: Heart, star: Star, cat: Cat };
 const previews = {
@@ -34,10 +38,34 @@ const previews = {
 export function AppearancePicker({
   appearance,
   onChange,
+  onRename,
 }: {
   appearance: Appearance;
   onChange: (value: Appearance) => void;
+  onRename: (name: string) => Promise<void>;
 }) {
+  const petName = usePetName();
+  const [draftName, setDraftName] = useState(petName);
+  const [savingName, setSavingName] = useState(false);
+  const [nameError, setNameError] = useState("");
+  const [nameSaved, setNameSaved] = useState(false);
+  useEffect(() => {
+    setDraftName(petName);
+  }, [petName]);
+  async function saveName(name: string) {
+    if (savingName) return;
+    setSavingName(true);
+    setNameError("");
+    setNameSaved(false);
+    try {
+      await onRename(name);
+      setNameSaved(true);
+    } catch (error) {
+      setNameError(errorMessage(error));
+    } finally {
+      setSavingName(false);
+    }
+  }
   const [open, setOpen] = useState<"background" | "colour" | "pet" | null>(
     null,
   );
@@ -189,6 +217,94 @@ export function AppearancePicker({
                 </button>
               ))}
           </div>
+          {open === "pet" && (
+            <form
+              className="pet-name-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void saveName(draftName);
+              }}
+            >
+              <label htmlFor="pet-name">Your pet's name</label>
+              <div className="pet-name-input">
+                <input
+                  id="pet-name"
+                  value={draftName}
+                  maxLength={24}
+                  placeholder={DEFAULT_PET_NAME}
+                  disabled={savingName}
+                  onChange={(e) => {
+                    setDraftName(e.target.value);
+                    setNameSaved(false);
+                    setNameError("");
+                  }}
+                />
+                <button type="submit" disabled={savingName}>
+                  {savingName ? "Saving…" : "Save name"}
+                </button>
+              </div>
+              <div className="pet-name-help">
+                <span role="status" aria-live="polite">
+                  {nameSaved ? "Name saved." : "Miso is the default."}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Reset name to Miso"
+                  disabled={savingName}
+                  onClick={() => {
+                    setDraftName(DEFAULT_PET_NAME);
+                    void saveName(DEFAULT_PET_NAME);
+                  }}
+                >
+                  Reset
+                </button>
+              </div>
+              {nameError && (
+                <p className="error" role="alert">
+                  {nameError}
+                </p>
+              )}
+            </form>
+          )}
+          {open === "pet" && (
+            <fieldset className="screen-character-picker">
+              <legend>Screen character</legend>
+              <div className="screen-character-options">
+                {SCREEN_CHARACTERS.map((character) => (
+                  <button
+                    key={character.id}
+                    type="button"
+                    aria-label={`${character.name} screen character`}
+                    aria-pressed={appearance.character === character.id}
+                    onClick={() =>
+                      onChange({ ...appearance, character: character.id })
+                    }
+                  >
+                    <svg
+                      viewBox="0 0 16 16"
+                      shapeRendering="crispEdges"
+                      aria-hidden="true"
+                    >
+                      {character.sprite.flatMap((row, y) =>
+                        [...row].map((p, x) =>
+                          p === "#" ? (
+                            <rect
+                              key={`${x}-${y}`}
+                              x={x}
+                              y={y}
+                              width="1"
+                              height="1"
+                            />
+                          ) : null,
+                        ),
+                      )}
+                    </svg>
+                    <span>{character.name}</span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
           {open === "pet" && (
             <div className="shell-colour-picker">
               <h3>

@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CAT, springStep, taskTitle } from "../src/lib/pet";
+import { CAT, springStep, taskTitle, normalisePetName } from "../src/lib/pet";
+
+test("pet names default to Miso, normalize spacing, and enforce limits", () => {
+  assert.equal(normalisePetName("   "), "Miso");
+  assert.equal(normalisePetName("  Luna   Moon  "), "Luna Moon");
+  assert.equal(normalisePetName("Mačka"), "Mačka");
+  assert.equal(normalisePetName("x".repeat(24)).length, 24);
+  assert.throws(() => normalisePetName("x".repeat(25)));
+  assert.throws(() => normalisePetName("bad\u0000name"));
+});
 
 test("task input trims whitespace and enforces the shared database limit", () => {
   assert.equal(taskTitle("  feed the cat  "), "feed the cat");

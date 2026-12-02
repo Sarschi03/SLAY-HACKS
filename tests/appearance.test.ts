@@ -33,6 +33,9 @@ test("scene and per-pet colours survive reload without changing the background p
     }),
   );
   assert.equal(saved.background, "clouds");
+  assert.equal(saved.character, "cat");
+  assert.equal(readAppearance('{"character":"bunny"}').character, "bunny");
+  assert.equal(readAppearance('{"character":"unknown"}').character, "cat");
   assert.equal(saved.colour, "blue");
   assert.equal(getShellColour(saved), "#8b9b74");
   assert.equal(getShellColour({ ...saved, pet: "cat" }), "#86a5bd");

@@ -1,7 +1,68 @@
 import { mutation, query } from "./_generated/server";
 import { v, ConvexError } from "convex/values";
-import { validateOwner, validateToday } from "./access";
+import { validateOwner, validateToday, validateBusiness } from "./access";
 import { reward } from "./rewards";
+import { DEFAULT_PET_NAME, normalisePetName } from "../src/lib/pet";
+
+export const profile = query({
+  args: { owner: v.string() },
+  handler: async (ctx, { owner }) => {
+    validateOwner(owner);
+    const pet = await ctx.db
+      .query("pets")
+      .withIndex("by_owner", (q) => q.eq("owner", owner))
+      .unique();
+    return {
+      name: pet?.name ?? DEFAULT_PET_NAME,
+      onboarded: pet?.onboarded ?? false,
+      lastTaskCompletedAt: pet?.lastTaskCompletedAt,
+    };
+  },
+});
+export const rename = mutation({
+  args: { owner: v.string(), name: v.string() },
+  handler: async (ctx, { owner, name }) => {
+    validateOwner(owner);
+    const parsed = validateBusiness(() => normalisePetName(name));
+    const pet = await ctx.db
+      .query("pets")
+      .withIndex("by_owner", (q) => q.eq("owner", owner))
+      .unique();
+    if (pet) await ctx.db.patch(pet._id, { name: parsed });
+    else
+      await ctx.db.insert("pets", {
+        owner,
+        name: parsed,
+        xp: 0,
+        happiness: 50,
+        food: 50,
+        accessories: [],
+      });
+    return parsed;
+  },
+});
+export const completeOnboarding = mutation({
+  args: { owner: v.string(), name: v.string() },
+  handler: async (ctx, { owner, name }) => {
+    validateOwner(owner);
+    const parsed = validateBusiness(() => normalisePetName(name));
+    const pet = await ctx.db
+      .query("pets")
+      .withIndex("by_owner", (q) => q.eq("owner", owner))
+      .unique();
+    if (pet) await ctx.db.patch(pet._id, { name: parsed, onboarded: true });
+    else
+      await ctx.db.insert("pets", {
+        owner,
+        name: parsed,
+        onboarded: true,
+        xp: 0,
+        happiness: 50,
+        food: 50,
+        accessories: [],
+      });
+  },
+});
 export const stats = query({
   args: { owner: v.string(), day: v.string() },
   handler: async (ctx, { owner, day }) => {
@@ -73,7 +134,8 @@ export const checkIn = mutation({
           "LOW_MOTIVATION",
           args.day,
           0,
-          "It's okay to have a small day. Miso's here. We can make one task smaller together.",
+          (name) =>
+            `It's okay to have a small day. ${name}'s here. We can make one task smaller together.`,
         )
       : [];
   },
@@ -112,7 +174,9 @@ export const completeBreak = mutation({
       .withIndex("by_day", (q) => q.eq("owner", owner).eq("day", day))
       .unique();
     if (!row?.breakEndsAt || Date.now() < row.breakEndsAt)
-      throw new ConvexError("Take your two minutes. Miso will wait with you.");
+      throw new ConvexError(
+        "Take your two minutes. Your pet will wait with you.",
+      );
     return await reward(
       ctx,
       owner,

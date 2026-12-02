@@ -37,12 +37,14 @@ export type PetVariant = (typeof PETS)[number]["id"];
 export type BackgroundKind = (typeof BACKGROUNDS)[number]["id"];
 export type ShellColour = (typeof SHELL_COLOURS)[number]["id"];
 export type Appearance = {
+  character: "cat" | "bunny" | "face";
   colour: (typeof COLOURS)[number]["id"];
   background: BackgroundKind;
   pet: PetVariant;
   shellColours: Record<PetVariant, ShellColour>;
 };
 export const DEFAULT_APPEARANCE: Appearance = {
+  character: "cat",
   colour: "peach",
   background: "pixels",
   pet: "apple",
@@ -59,6 +61,9 @@ export function readAppearance(raw: string | null): Appearance {
   try {
     const saved = JSON.parse(raw || "null");
     return {
+      character: ["cat", "bunny", "face"].includes(saved?.character)
+        ? saved.character
+        : "cat",
       colour: COLOURS.some((c) => c.id === saved?.colour)
         ? saved.colour
         : "peach",

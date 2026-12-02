@@ -52,6 +52,9 @@ export default defineSchema({
     .index("by_owner", ["owner"]),
   pets: defineTable({
     owner: v.string(),
+    name: v.optional(v.string()),
+    onboarded: v.optional(v.boolean()),
+    lastTaskCompletedAt: v.optional(v.number()),
     xp: v.number(),
     happiness: v.number(),
     food: v.number(),

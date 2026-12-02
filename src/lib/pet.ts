@@ -8,6 +8,14 @@ export type PetAction =
   | "milestone"
   | "goal";
 
+export const DEFAULT_PET_NAME = "Miso";
+export function normalisePetName(value: string) {
+  const name = value.trim().replace(/\s+/g, " ") || DEFAULT_PET_NAME;
+  if (name.length > 24 || /[\u0000-\u001f\u007f]/.test(name))
+    throw new Error("Choose a name of up to 24 characters.");
+  return name;
+}
+
 // Original 16 × 16 sprite, drawn a pixel at a time onto the LCD texture.
 export const CAT = [
   "................",

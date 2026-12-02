@@ -37,7 +37,8 @@ export const create = mutation({
         "GOAL_CREATED",
         id,
         0,
-        `A new goal: ${parsed.title}. Miso's ready to take the first step with you.`,
+        (name) =>
+          `A new goal: ${parsed.title}. ${name}'s ready to take the first step with you.`,
       ),
     };
   },
