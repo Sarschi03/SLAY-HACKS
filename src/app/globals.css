@@ -313,6 +313,45 @@ main {
   margin-top: clamp(32px, 8vh, 90px);
   padding-bottom: 90px;
 }
+.workspace-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  padding: 5px;
+  margin-bottom: 14px;
+  border: 1px solid #fffdf6aa;
+  border-radius: 14px;
+  background: #fffaf3a8;
+}
+.workspace-nav a {
+  display: block;
+  padding: 11px 2px;
+  border-radius: 10px;
+  color: #80665e;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: clamp(10px, 1vw, 12px);
+  font-weight: 550;
+}
+.workspace-nav a[aria-current="page"] {
+  background: #946c63;
+  color: #fffaf3;
+}
+.workspace-nav a:only-child {
+  grid-column: 1 / -1;
+}
+.workspace-nav a:hover:not([aria-current]) {
+  background: #f0dfd5;
+}
+.workspace-nav a:focus-visible {
+  outline: 3px solid #8e6575;
+  outline-offset: 2px;
+}
+.workspace-content > .productivity-card,
+.workspace-mood-page > .productivity-card {
+  margin-top: 0;
+}
 .task-panel {
   padding: 25px 24px 23px;
   border-radius: 18px;

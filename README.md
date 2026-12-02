@@ -29,6 +29,7 @@ Without `NEXT_PUBLIC_CONVEX_URL`, the app uses local browser storage.
 
 ## The first version
 
+- The navbar above the first card opens separate To-dos (`/`), Goals (`/goals`), Mood (`/mood`), Check-in (`/check-in`), and Pet (`/pet`) pages. Only the chosen section is shown, so the workspace no longer stacks every card into one long scroll. The shared layout keeps the pet and unfinished task/check-in inputs mounted during navigation; direct links, refresh, and browser Back/Forward work.
 - Drag the shell horizontally and release it to swing the pet on its pink bead chain.
 - Press the three physical device buttons or the accessible controls below it to feed, play, or nap.
 - Add, complete, filter, and delete tasks. Completing one makes Miso celebrate.

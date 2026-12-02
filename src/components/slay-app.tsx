@@ -1,6 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { WORKSPACE_PAGES } from "@/lib/navigation";
 import {
   ConvexProvider,
   ConvexReactClient,
@@ -255,6 +258,8 @@ function Experience({
   onRename: (name: string) => Promise<void>;
   lastTaskCompletedAt?: number;
 }) {
+  const pathname = usePathname();
+  const page = WORKSPACE_PAGES.find((p) => p.href === pathname)?.id ?? "tasks";
   const [today, setToday] = useState(localDay);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -442,187 +447,208 @@ function Experience({
               </div>
             </div>
           </section>
-          <section className="tasks-column" aria-labelledby="tasks-heading">
-            <div className="task-panel">
-              <div className="list-heading">
-                <h1 id="tasks-heading">Your little to-dos</h1>
-                <span>
-                  {done}/{tasks.length} done <CheckCheck size={15} />
-                </span>
-              </div>
-              <form onSubmit={submit} className="task-form">
-                <label htmlFor="task" className="sr-only">
-                  Add a task
-                </label>
-                <input
-                  id="task"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Add a little task…"
-                  maxLength={200}
-                  disabled={!store.tasks || pending}
-                  autoComplete="off"
-                />
-                <button
-                  type="submit"
-                  disabled={!title.trim() || pending || !store.tasks}
-                  aria-label="Add task"
-                >
-                  <Plus size={22} />
-                </button>
-              </form>
-              <div className="list-toolbar">
-                <div className="filters" aria-label="Filter tasks">
-                  {(["all", "active", "done"] as const).map((f) => (
-                    <button
-                      key={f}
-                      onClick={() => setFilter(f)}
-                      aria-pressed={filter === f}
-                      className={filter === f ? "selected" : ""}
-                    >
-                      {f === "all" ? "All" : f === "active" ? "To do" : "Done"}
-                    </button>
-                  ))}
-                </div>
-                <label className="date-filter">
-                  <span className="sr-only">Task dates</span>
-                  <select
-                    aria-label="Task dates"
-                    value={dateFilter}
-                    onChange={(e) =>
-                      setDateFilter(e.target.value as typeof dateFilter)
-                    }
+          <section className="tasks-column" aria-label="Productivity workspace">
+            <nav className="workspace-nav" aria-label="Workspace pages">
+              {WORKSPACE_PAGES.filter((p) => owner || p.id === "tasks").map(
+                (p) => (
+                  <Link
+                    key={p.id}
+                    href={p.href}
+                    scroll={false}
+                    aria-current={page === p.id ? "page" : undefined}
                   >
-                    <option value="today">Today & overdue</option>
-                    <option value="upcoming">Upcoming</option>
-                    <option value="all">All dates</option>
-                  </select>
-                </label>
-              </div>
-              {tinyMode && (
-                <p className="tiny-mode-note">
-                  One little thing at a time. Your smallest steps come first.
-                </p>
+                    {p.label}
+                  </Link>
+                ),
               )}
-              {error && (
-                <p className="error" role="alert">
-                  {error}
-                </p>
-              )}
-              <div className="task-list" aria-busy={!store.tasks}>
-                {!store.tasks ? (
-                  <p className="empty-title">Gathering your little tasks…</p>
-                ) : visible.length ? (
-                  <ul>
-                    {visible.map((task) => (
-                      <li
-                        key={task._id}
-                        className={task.completed ? "completed" : ""}
+            </nav>
+            <div className="workspace-content">
+              <div className="task-panel" hidden={page !== "tasks"}>
+                <div className="list-heading">
+                  <h1 id="tasks-heading">Your little to-dos</h1>
+                  <span>
+                    {done}/{tasks.length} done <CheckCheck size={15} />
+                  </span>
+                </div>
+                <form onSubmit={submit} className="task-form">
+                  <label htmlFor="task" className="sr-only">
+                    Add a task
+                  </label>
+                  <input
+                    id="task"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Add a little task…"
+                    maxLength={200}
+                    disabled={!store.tasks || pending}
+                    autoComplete="off"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!title.trim() || pending || !store.tasks}
+                    aria-label="Add task"
+                  >
+                    <Plus size={22} />
+                  </button>
+                </form>
+                <div className="list-toolbar">
+                  <div className="filters" aria-label="Filter tasks">
+                    {(["all", "active", "done"] as const).map((f) => (
+                      <button
+                        key={f}
+                        onClick={() => setFilter(f)}
+                        aria-pressed={filter === f}
+                        className={filter === f ? "selected" : ""}
                       >
-                        <button
-                          className="check-button"
-                          onClick={() => changeTask(task)}
-                          aria-label={`${task.completed ? "Mark incomplete" : "Complete"}: ${task.title}`}
-                          disabled={busy.includes(task._id)}
-                          aria-pressed={task.completed}
-                        >
-                          {task.completed && (
-                            <Check size={14} strokeWidth={3} />
-                          )}
-                        </button>
-                        <div className="task-copy">
-                          <span className="task-title">{task.title}</span>
-                          {(task.goalTitle || task.estimatedMinutes) && (
-                            <small className="task-meta">
-                              {[
-                                task.goalTitle,
-                                task.estimatedMinutes
-                                  ? `${task.estimatedMinutes} min`
-                                  : null,
-                                task.difficulty,
-                                task.suggestedDate,
-                              ]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            </small>
-                          )}
-                          {store.cloud && (
-                            <small className="task-reward">
-                              {task.potentialXP
-                                ? `+${task.potentialXP} XP for ${petName}`
-                                : "Reward already earned"}
-                              {task.blocked
-                                ? " · Finish dependencies first"
-                                : ""}
-                            </small>
-                          )}
-                          {owner && !task.completed && (
-                            <button
-                              className="make-smaller"
-                              onClick={() => setTinyTask(task)}
-                              aria-label={`Break into smaller steps: ${task.title}`}
-                            >
-                              <Scissors size={12} />
-                              Make smaller
-                            </button>
-                          )}
-                        </div>
-                        <button
-                          className="delete-button"
-                          onClick={() => changeTask(task, true)}
-                          aria-label={`Delete: ${task.title}`}
-                          disabled={busy.includes(task._id)}
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </li>
+                        {f === "all"
+                          ? "All"
+                          : f === "active"
+                            ? "To do"
+                            : "Done"}
+                      </button>
                     ))}
-                  </ul>
-                ) : (
-                  <div className="empty-state">
-                    <span className="empty-cat" aria-hidden="true">
-                      ฅ^•ﻌ•^ฅ
-                    </span>
-                    <p className="empty-title">
-                      {filter === "done"
-                        ? "Your wins will live here."
-                        : filter === "active" && tasks.length
-                          ? "All done. Time for a little break."
-                          : "A fresh little start."}
-                    </p>
-                    <p>
-                      {filter === "done"
-                        ? `Check off a task to make ${petName} purr.`
-                        : "Add something small. You’ve got this."}
-                    </p>
                   </div>
+                  <label className="date-filter">
+                    <span className="sr-only">Task dates</span>
+                    <select
+                      aria-label="Task dates"
+                      value={dateFilter}
+                      onChange={(e) =>
+                        setDateFilter(e.target.value as typeof dateFilter)
+                      }
+                    >
+                      <option value="today">Today & overdue</option>
+                      <option value="upcoming">Upcoming</option>
+                      <option value="all">All dates</option>
+                    </select>
+                  </label>
+                </div>
+                {tinyMode && (
+                  <p className="tiny-mode-note">
+                    One little thing at a time. Your smallest steps come first.
+                  </p>
                 )}
+                {error && (
+                  <p className="error" role="alert">
+                    {error}
+                  </p>
+                )}
+                <div className="task-list" aria-busy={!store.tasks}>
+                  {!store.tasks ? (
+                    <p className="empty-title">Gathering your little tasks…</p>
+                  ) : visible.length ? (
+                    <ul>
+                      {visible.map((task) => (
+                        <li
+                          key={task._id}
+                          className={task.completed ? "completed" : ""}
+                        >
+                          <button
+                            className="check-button"
+                            onClick={() => changeTask(task)}
+                            aria-label={`${task.completed ? "Mark incomplete" : "Complete"}: ${task.title}`}
+                            disabled={busy.includes(task._id)}
+                            aria-pressed={task.completed}
+                          >
+                            {task.completed && (
+                              <Check size={14} strokeWidth={3} />
+                            )}
+                          </button>
+                          <div className="task-copy">
+                            <span className="task-title">{task.title}</span>
+                            {(task.goalTitle || task.estimatedMinutes) && (
+                              <small className="task-meta">
+                                {[
+                                  task.goalTitle,
+                                  task.estimatedMinutes
+                                    ? `${task.estimatedMinutes} min`
+                                    : null,
+                                  task.difficulty,
+                                  task.suggestedDate,
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </small>
+                            )}
+                            {store.cloud && (
+                              <small className="task-reward">
+                                {task.potentialXP
+                                  ? `+${task.potentialXP} XP for ${petName}`
+                                  : "Reward already earned"}
+                                {task.blocked
+                                  ? " · Finish dependencies first"
+                                  : ""}
+                              </small>
+                            )}
+                            {owner && !task.completed && (
+                              <button
+                                className="make-smaller"
+                                onClick={() => setTinyTask(task)}
+                                aria-label={`Break into smaller steps: ${task.title}`}
+                              >
+                                <Scissors size={12} />
+                                Make smaller
+                              </button>
+                            )}
+                          </div>
+                          <button
+                            className="delete-button"
+                            onClick={() => changeTask(task, true)}
+                            aria-label={`Delete: ${task.title}`}
+                            disabled={busy.includes(task._id)}
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="empty-state">
+                      <span className="empty-cat" aria-hidden="true">
+                        ฅ^•ﻌ•^ฅ
+                      </span>
+                      <p className="empty-title">
+                        {filter === "done"
+                          ? "Your wins will live here."
+                          : filter === "active" && tasks.length
+                            ? "All done. Time for a little break."
+                            : "A fresh little start."}
+                      </p>
+                      <p>
+                        {filter === "done"
+                          ? `Check off a task to make ${petName} purr.`
+                          : "Add something small. You’ve got this."}
+                      </p>
+                    </div>
+                  )}
+                </div>
+                <div
+                  className="progress-track"
+                  role="progressbar"
+                  aria-label="Tasks completed"
+                  aria-valuemin={0}
+                  aria-valuemax={tasks.length || 1}
+                  aria-valuenow={done}
+                >
+                  <span
+                    style={{
+                      width: `${tasks.length ? (done / tasks.length) * 100 : 0}%`,
+                    }}
+                  />
+                </div>
               </div>
-              <div
-                className="progress-track"
-                role="progressbar"
-                aria-label="Tasks completed"
-                aria-valuemin={0}
-                aria-valuemax={tasks.length || 1}
-                aria-valuenow={done}
-              >
-                <span
-                  style={{
-                    width: `${tasks.length ? (done / tasks.length) * 100 : 0}%`,
-                  }}
+              {owner && (
+                <ProductivityPanel
+                  view={page}
+                  owner={owner}
+                  today={today}
+                  onEvents={onEvents}
+                  tinyMode={tinyMode}
+                  onTinyMode={() => setTinyMode(!tinyMode)}
+                  onRest={() => react("sleep")}
                 />
-              </div>
+              )}
             </div>
-            {owner && (
-              <ProductivityPanel
-                owner={owner}
-                today={today}
-                onEvents={onEvents}
-                tinyMode={tinyMode}
-                onTinyMode={() => setTinyMode(!tinyMode)}
-                onRest={() => react("sleep")}
-              />
-            )}
           </section>
         </main>
         {reaction && (
